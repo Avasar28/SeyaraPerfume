@@ -1,0 +1,284 @@
+@model SeyaraPerfume.Models.Product
+@{
+    Layout = "~/Areas/Admin/Views/Shared/_AdminLayout.cshtml";
+    ViewData["Title"] = "Add New Product";
+    var categories = ViewBag.Categories as IEnumerable<SeyaraPerfume.Models.Category> ?? new List<SeyaraPerfume.Models.Category>();
+}
+
+<div class="d-flex align-items-center gap-2 mb-4">
+    <a asp-area="Admin" asp-controller="Product" asp-action="Index" class="btn btn-outline-dark btn-sm rounded-0"><i class="bi bi-arrow-left"></i> Back to Catalog</a>
+</div>
+
+@if (!ViewData.ModelState.IsValid)
+{
+    <div class="alert alert-danger rounded-0 border-0 bg-danger text-white py-3 mb-4" role="alert">
+        <h6 class="fw-bold mb-2">Please correct the following errors:</h6>
+        <div asp-validation-summary="All" class="mb-0"></div>
+    </div>
+}
+
+<form asp-area="Admin" asp-controller="Product" asp-action="Create" method="post" class="needs-validation text-dark" novalidate>
+    <div class="row g-4">
+        <!-- Main Form Columns -->
+        <div class="col-lg-8">
+            <!-- General Info Card -->
+            <div class="card border-0 rounded-0 shadow-sm mb-4 bg-white">
+                <div class="card-header bg-white border-bottom py-3">
+                    <h6 class="mb-0 fw-bold text-uppercase tracking-wider"><i class="bi bi-info-circle text-gold me-2"></i> General Information</h6>
+                </div>
+                <div class="card-body">
+                    <div class="mb-3">
+                        <label asp-for="Name" class="form-label fw-semibold">Product Name <span class="text-danger">*</span></label>
+                        <input asp-for="Name" class="form-control rounded-0" placeholder="e.g. Seyara Oud Imperial" required />
+                        <span asp-validation-for="Name" class="text-danger small"></span>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label asp-for="InspiredBy" class="form-label fw-semibold">Inspired By (Brand Scent Line)</label>
+                            <input asp-for="InspiredBy" class="form-control rounded-0" placeholder="e.g. Creed Aventus" />
+                            <span asp-validation-for="InspiredBy" class="text-danger small"></span>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label asp-for="ProductBadge" class="form-label fw-semibold">Promo Badge Text</label>
+                            <input asp-for="ProductBadge" class="form-control rounded-0" placeholder="e.g. 30% OFF, Bestseller" />
+                            <span asp-validation-for="ProductBadge" class="text-danger small"></span>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="ShortDescription" class="form-label fw-semibold">Short Summary Description</label>
+                        <textarea asp-for="ShortDescription" class="form-control rounded-0" rows="2" placeholder="Brief summary displayed on listings and quick previews."></textarea>
+                        <span asp-validation-for="ShortDescription" class="text-danger small"></span>
+                    </div>
+
+                    <div class="mb-0">
+                        <label asp-for="Description" class="form-label fw-semibold">Full Product Description</label>
+                        <textarea asp-for="Description" class="form-control rounded-0" rows="5" placeholder="Detailed storytelling description about the perfume's character, mood, and craftsmanship."></textarea>
+                        <span asp-validation-for="Description" class="text-danger small"></span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Fragrance Notes Architecture -->
+            <div class="card border-0 rounded-0 shadow-sm mb-4 bg-white">
+                <div class="card-header bg-white border-bottom py-3">
+                    <h6 class="mb-0 fw-bold text-uppercase tracking-wider"><i class="bi bi-flower1 text-gold me-2"></i> Fragrance Architecture (Olfactory Pyramid)</h6>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-4 mb-3">
+                            <label asp-for="NotesTop" class="form-label fw-semibold">Top Notes (Initial Impact)</label>
+                            <input asp-for="NotesTop" class="form-control rounded-0" placeholder="e.g. Bergamot, Lemon, Apple" />
+                            <span asp-validation-for="NotesTop" class="text-danger small"></span>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label asp-for="NotesHeart" class="form-label fw-semibold">Heart Notes (Core Theme)</label>
+                            <input asp-for="NotesHeart" class="form-control rounded-0" placeholder="e.g. Patchouli, Rose, Jasmine" />
+                            <span asp-validation-for="NotesHeart" class="text-danger small"></span>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label asp-for="NotesBase" class="form-label fw-semibold">Base Notes (Lasting Sillage)</label>
+                            <input asp-for="NotesBase" class="form-control rounded-0" placeholder="e.g. Musk, Oakmoss, Ambergris" />
+                            <span asp-validation-for="NotesBase" class="text-danger small"></span>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label asp-for="OilConcentration" class="form-label fw-semibold">Oil Concentration</label>
+                            <input asp-for="OilConcentration" class="form-control rounded-0" placeholder="e.g. 30% Extrait de Parfum" />
+                            <span asp-validation-for="OilConcentration" class="text-danger small"></span>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label asp-for="LongevityText" class="form-label fw-semibold">Longevity Text</label>
+                            <input asp-for="LongevityText" class="form-control rounded-0" placeholder="e.g. 8-12 Hours" />
+                            <span asp-validation-for="LongevityText" class="text-danger small"></span>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-0">
+                            <label asp-for="LongevityRating" class="form-label fw-semibold">Longevity Level (1-10 Scale)</label>
+                            <input type="range" asp-for="LongevityRating" class="form-range" min="1" max="10" step="0.5" id="longevityRange" />
+                            <div class="d-flex justify-content-between text-muted" style="font-size: 0.8rem;">
+                                <span>1 (Weak)</span>
+                                <span class="fw-bold text-gold" id="longevityVal">5.0</span>
+                                <span>10 (Eternal)</span>
+                            </div>
+                        </div>
+                        <div class="col-md-6 mb-0">
+                            <label asp-for="SillageRating" class="form-label fw-semibold">Sillage Level (1-10 Scale)</label>
+                            <input type="range" asp-for="SillageRating" class="form-range" min="1" max="10" step="0.5" id="sillageRange" />
+                            <div class="d-flex justify-content-between text-muted" style="font-size: 0.8rem;">
+                                <span>1 (Intimate)</span>
+                                <span class="fw-bold text-gold" id="sillageVal">5.0</span>
+                                <span>10 (Enormous)</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SEO Settings -->
+            <div class="card border-0 rounded-0 shadow-sm mb-4 bg-white">
+                <div class="card-header bg-white border-bottom py-3">
+                    <h6 class="mb-0 fw-bold text-uppercase tracking-wider"><i class="bi bi-search text-gold me-2"></i> SEO Meta Details</h6>
+                </div>
+                <div class="card-body">
+                    <div class="mb-3">
+                        <label asp-for="SeoTitle" class="form-label fw-semibold">SEO Meta Title</label>
+                        <input asp-for="SeoTitle" class="form-control rounded-0" placeholder="Search engine optimization title tag." />
+                        <span asp-validation-for="SeoTitle" class="text-danger small"></span>
+                    </div>
+
+                    <div class="mb-0">
+                        <label asp-for="SeoDescription" class="form-label fw-semibold">SEO Meta Description</label>
+                        <textarea asp-for="SeoDescription" class="form-control rounded-0" rows="2" placeholder="Search engine snippet text (150-160 characters recommended)."></textarea>
+                        <span asp-validation-for="SeoDescription" class="text-danger small"></span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Sidebar Config Panels -->
+        <div class="col-lg-4">
+            <!-- Pricing, Volume & Stock -->
+            <div class="card border-0 rounded-0 shadow-sm mb-4 bg-white border-top border-gold" style="border-top-width: 2px !important;">
+                <div class="card-header bg-white border-bottom py-3">
+                    <h6 class="mb-0 fw-bold text-uppercase tracking-wider"><i class="bi bi-tag text-gold me-2"></i> Pricing & Inventory</h6>
+                </div>
+                <div class="card-body">
+                    <div class="mb-3">
+                        <label asp-for="Price" class="form-label fw-semibold">Retail Price (₹) <span class="text-danger">*</span></label>
+                        <input asp-for="Price" type="number" step="0.01" class="form-control rounded-0" placeholder="e.g. 1899.00" required />
+                        <span asp-validation-for="Price" class="text-danger small"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="Volume" class="form-label fw-semibold">Default Volume <span class="text-danger">*</span></label>
+                        <select asp-for="Volume" class="form-select rounded-0" required>
+                            <option value="">Select volume...</option>
+                            <option value="50ml">50ml</option>
+                            <option value="100ml">100ml</option>
+                            <option value="Combo (50ml + 100ml)">Combo (50ml + 100ml)</option>
+                        </select>
+                        <span asp-validation-for="Volume" class="text-danger small"></span>
+                    </div>
+
+                    <div class="mb-0">
+                        <label asp-for="StockQuantity" class="form-label fw-semibold">Stock Quantity <span class="text-danger">*</span></label>
+                        <input asp-for="StockQuantity" type="number" class="form-control rounded-0" placeholder="e.g. 150" required />
+                        <span asp-validation-for="StockQuantity" class="text-danger small"></span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Categories, Gender & Media -->
+            <div class="card border-0 rounded-0 shadow-sm mb-4 bg-white">
+                <div class="card-header bg-white border-bottom py-3">
+                    <h6 class="mb-0 fw-bold text-uppercase tracking-wider"><i class="bi bi-funnel text-gold me-2"></i> Classification</h6>
+                </div>
+                <div class="card-body">
+                    <div class="mb-3">
+                        <label asp-for="CategoryId" class="form-label fw-semibold">Store Category <span class="text-danger">*</span></label>
+                        <select asp-for="CategoryId" class="form-select rounded-0" required>
+                            <option value="">Select category...</option>
+                            @foreach (var cat in categories)
+                            {
+                                <option value="@cat.Id">@cat.Name</option>
+                            }
+                        </select>
+                        <span asp-validation-for="CategoryId" class="text-danger small"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="GenderType" class="form-label fw-semibold">Gender Suitability <span class="text-danger">*</span></label>
+                        <select asp-for="GenderType" class="form-select rounded-0" required>
+                            <option value="">Choose gender...</option>
+                            <option value="Men">Men</option>
+                            <option value="Women">Women</option>
+                            <option value="Unisex">Unisex</option>
+                        </select>
+                        <span asp-validation-for="GenderType" class="text-danger small"></span>
+                    </div>
+
+                    <div class="mb-0">
+                        <label asp-for="ImageUrl" class="form-label fw-semibold">Product Image URL</label>
+                        <input asp-for="ImageUrl" class="form-control rounded-0" placeholder="e.g. /images/products/oud-imperial.jpg" />
+                        <span asp-validation-for="ImageUrl" class="text-danger small"></span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Toggles & Status Settings -->
+            <div class="card border-0 rounded-0 shadow-sm mb-4 bg-white">
+                <div class="card-header bg-white border-bottom py-3">
+                    <h6 class="mb-0 fw-bold text-uppercase tracking-wider"><i class="bi bi-toggle2-on text-gold me-2"></i> Visibility & Badges</h6>
+                </div>
+                <div class="card-body">
+                    <div class="form-check form-switch mb-3">
+                        <input asp-for="IsActive" class="form-check-input" type="checkbox" />
+                        <label asp-for="IsActive" class="form-check-label fw-semibold text-dark">Active on Storefront</label>
+                    </div>
+
+                    <div class="form-check form-switch mb-3">
+                        <input asp-for="IsFeatured" class="form-check-input" type="checkbox" />
+                        <label asp-for="IsFeatured" class="form-check-label fw-semibold text-dark">Featured Perfume</label>
+                    </div>
+
+                    <div class="form-check form-switch mb-3">
+                        <input asp-for="IsBestSeller" class="form-check-input" type="checkbox" />
+                        <label asp-for="IsBestSeller" class="form-check-label fw-semibold text-dark">Bestseller List</label>
+                    </div>
+
+                    <div class="form-check form-switch mb-3">
+                        <input asp-for="IsNewArrival" class="form-check-input" type="checkbox" />
+                        <label asp-for="IsNewArrival" class="form-check-label fw-semibold text-dark">New Arrival Badge</label>
+                    </div>
+
+                    <div class="form-check form-switch mb-3">
+                        <input asp-for="IsCrueltyFree" class="form-check-input" type="checkbox" />
+                        <label asp-for="IsCrueltyFree" class="form-check-label fw-semibold text-dark">100% Cruelty Free</label>
+                    </div>
+                    
+                    <div class="mb-0">
+                        <label asp-for="DisplayOrder" class="form-label fw-semibold">Catalog Sort Order</label>
+                        <input asp-for="DisplayOrder" type="number" class="form-control rounded-0" placeholder="0" />
+                        <span asp-validation-for="DisplayOrder" class="text-danger small"></span>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Submit Panel -->
+            <div class="card border-0 rounded-0 shadow-sm bg-white p-3">
+                <div class="d-grid gap-2">
+                    <button type="submit" class="btn btn-gold py-2 rounded-0 text-uppercase fw-semibold tracking-wide hover-scale">
+                        <i class="bi bi-save me-1"></i> Save Product
+                    </button>
+                    <a asp-area="Admin" asp-controller="Product" asp-action="Index" class="btn btn-outline-secondary py-2 rounded-0 text-uppercase fw-semibold" style="font-size: 0.8rem;">
+                        Cancel
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</form>
+
+@section Scripts {
+    <script>
+        $(document).ready(function() {
+            // Slider value monitors
+            $('#longevityRange').on('input', function() {
+                $('#longevityVal').text(parseFloat($(this).val()).toFixed(1));
+            });
+            $('#sillageRange').on('input', function() {
+                $('#sillageVal').text(parseFloat($(this).val()).toFixed(1));
+            });
+            
+            // Set initial range display
+            $('#longevityVal').text(parseFloat($('#longevityRange').val()).toFixed(1));
+            $('#sillageVal').text(parseFloat($('#sillageRange').val()).toFixed(1));
+        });
+    </script>
+}

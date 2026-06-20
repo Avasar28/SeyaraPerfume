@@ -1,0 +1,312 @@
+/* 
+   SEYARA Perfumes - Administrative Stylesheet
+   Premium Luxury Theme: Deep Charcoal & Satin Gold highlights
+   Square design language (border-radius: 0px) with elegant micro-transitions.
+*/
+
+:root {
+    --color-gold: #c5a880;
+    --color-gold-hover: #b49467;
+    --color-gold-dim: rgba(197, 168, 128, 0.15);
+    --color-charcoal: #151515;
+    --color-charcoal-light: #202020;
+    --color-matte-dark: #2A2A2A;
+    --color-border: #e2e8f0;
+    --color-success: #198754;
+    --color-danger: #dc3545;
+    
+    --font-primary: 'Montserrat', sans-serif;
+    --transition-smooth: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+}
+
+body {
+    font-family: var(--font-primary);
+    background-color: #f6f6f6;
+    letter-spacing: 0.25px;
+}
+
+/* General Layout Tweaks */
+main {
+    transition: var(--transition-smooth);
+}
+
+/* Rounded Corner Reset */
+.card, 
+.btn, 
+.form-control, 
+.form-select, 
+.input-group-text, 
+.badge,
+.img-thumbnail,
+.alert,
+.accordion-item,
+.accordion-button,
+.nav-link {
+    border-radius: 0px !important;
+}
+
+/* Premium Typography & Highlights */
+.font-montserrat {
+    font-family: var(--font-primary);
+}
+
+.text-gold {
+    color: var(--color-gold) !important;
+}
+
+.text-gold-dim {
+    color: #dfcdb5 !important;
+}
+
+.bg-charcoal {
+    background-color: var(--color-charcoal) !important;
+}
+
+.bg-dark-matte {
+    background-color: var(--color-charcoal-light) !important;
+}
+
+.border-left-gold {
+    border-left: 3px solid var(--color-gold) !important;
+}
+
+.tracking-widest {
+    letter-spacing: 3px;
+}
+
+.tracking-wider {
+    letter-spacing: 1.5px;
+}
+
+/* Premium Interactive Buttons */
+.btn-gold {
+    background-color: var(--color-gold);
+    color: #111;
+    border: 1px solid var(--color-gold);
+    transition: var(--transition-smooth);
+}
+
+.btn-gold:hover,
+.btn-gold:focus {
+    background-color: var(--color-gold-hover);
+    color: #000;
+    border-color: var(--color-gold-hover);
+}
+
+.btn-outline-gold {
+    background-color: transparent;
+    color: var(--color-gold);
+    border: 1px solid var(--color-gold);
+    transition: var(--transition-smooth);
+}
+
+.btn-outline-gold:hover,
+.btn-outline-gold:focus {
+    background-color: var(--color-gold);
+    color: #000;
+}
+
+.btn-outline-dark {
+    border: 1px solid var(--color-charcoal);
+    transition: var(--transition-smooth);
+}
+
+.btn-outline-dark:hover {
+    background-color: var(--color-charcoal);
+    color: #fff;
+}
+
+/* Card Glow Effect */
+.card-glow {
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+    transition: var(--transition-smooth);
+}
+
+.card-glow:hover {
+    box-shadow: 0 8px 30px rgba(197, 168, 128, 0.18);
+    transform: translateY(-2px);
+}
+
+/* Hover Scale Animations */
+.hover-scale {
+    transition: var(--transition-smooth);
+}
+
+.hover-scale:hover {
+    transform: scale(1.02);
+}
+
+.hover-gold:hover {
+    color: var(--color-gold) !important;
+}
+
+/* Admin Sidebar Menu */
+.sidebar {
+    background-color: var(--color-charcoal) !important;
+    border-right: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.sidebar .nav-link {
+    font-weight: 500;
+    font-size: 0.85rem;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    transition: var(--transition-smooth);
+    border-left: 3px solid transparent;
+}
+
+.sidebar .nav-link:hover {
+    color: var(--color-gold) !important;
+    background-color: rgba(255, 255, 255, 0.03);
+    border-left: 3px solid rgba(197, 168, 128, 0.3);
+}
+
+.sidebar .nav-link.active {
+    color: var(--color-gold) !important;
+    background-color: rgba(255, 255, 255, 0.06);
+    border-left: 3px solid var(--color-gold);
+}
+
+/* Admin Login Panel */
+.login-card {
+    width: 100%;
+    max-width: 440px;
+    box-shadow: 0 15px 40px rgba(0, 0, 0, 0.35);
+    background-color: var(--color-charcoal-light) !important;
+}
+
+.login-card .form-control {
+    border-color: rgba(255, 255, 255, 0.1);
+}
+
+.login-card .form-control:focus {
+    background-color: rgba(255, 255, 255, 0.02);
+    border-color: var(--color-gold);
+    color: #fff;
+    box-shadow: none;
+}
+
+.login-card .input-group-text {
+    border-color: rgba(255, 255, 255, 0.1);
+}
+
+/* Bootstrap Form Control Styling */
+.form-control:focus,
+.form-select:focus {
+    border-color: var(--color-gold);
+    box-shadow: 0 0 0 0.2rem rgba(197, 168, 128, 0.25);
+}
+
+.form-check-input:checked {
+    background-color: var(--color-gold);
+    border-color: var(--color-gold);
+}
+
+.form-check-input:focus {
+    box-shadow: 0 0 0 0.25rem rgba(197, 168, 128, 0.25);
+    border-color: var(--color-gold);
+}
+
+/* Tab Panels in Support Screen */
+.nav-tabs .nav-link {
+    color: #666;
+    border: none;
+    border-bottom: 2px solid transparent;
+    padding: 12px 20px;
+    transition: var(--transition-smooth);
+}
+
+.nav-tabs .nav-link:hover {
+    color: var(--color-gold);
+    border-bottom-color: rgba(197, 168, 128, 0.4);
+}
+
+.nav-tabs .nav-link.active {
+    color: var(--color-gold) !important;
+    background-color: transparent !important;
+    border: none !important;
+    border-bottom: 2px solid var(--color-gold) !important;
+}
+
+/* Status Badges */
+.badge.bg-gold-dim {
+    background-color: var(--color-gold-dim) !important;
+    color: var(--color-gold-hover) !important;
+}
+
+.bg-dark-matte {
+    background-color: var(--color-charcoal-light) !important;
+}
+
+/* Print Stylesheet overrides */
+@media print {
+    body {
+        background-color: #fff;
+        color: #000;
+        font-size: 12pt;
+    }
+    
+    .d-print-none,
+    nav#sidebarMenu,
+    footer,
+    .btn,
+    .btn-toolbar,
+    header {
+        display: none !important;
+    }
+    
+    main,
+    .col-md-9 {
+        width: 100% !important;
+        margin: 0 !important;
+        padding: 0 !important;
+    }
+    
+    #printableInvoice {
+        box-shadow: none !important;
+        padding: 0 !important;
+        border: none !important;
+    }
+}
+
+/* Premium Responsive Mobile Admin Sidebar Drawer */
+@media (max-width: 767.98px) {
+    #sidebarMenu {
+        position: fixed !important;
+        top: 0 !important;
+        bottom: 0 !important;
+        left: -260px !important;
+        width: 260px !important;
+        height: 100vh !important;
+        z-index: 1050 !important;
+        transition: var(--transition-smooth) !important;
+        display: block !important;
+        box-shadow: 5px 0 25px rgba(0, 0, 0, 0.4);
+    }
+    
+    #sidebarMenu.show {
+        left: 0 !important;
+    }
+    
+    .sidebar-overlay {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100vw;
+        height: 100vh;
+        background-color: rgba(0, 0, 0, 0.65);
+        backdrop-filter: blur(4px);
+        z-index: 1040;
+        display: none;
+        transition: var(--transition-smooth);
+    }
+    
+    .sidebar-overlay.show {
+        display: block !important;
+    }
+
+    /* Adjust main content padding when header is present on mobile */
+    main {
+        padding-top: 20px !important;
+    }
+}

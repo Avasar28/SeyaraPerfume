@@ -1,0 +1,450 @@
+@using SeyaraPerfume.Models
+@{
+    Layout = "~/Areas/Admin/Views/Shared/_AdminLayout.cshtml";
+    ViewData["Title"] = "Support & Settings";
+    
+    var categories = ViewBag.Categories as IEnumerable<Category> ?? new List<Category>();
+    var coupons = ViewBag.Coupons as IEnumerable<Coupon> ?? new List<Coupon>();
+    var banners = ViewBag.Banners as IEnumerable<Banner> ?? new List<Banner>();
+    var faqs = ViewBag.Faqs as IEnumerable<FAQ> ?? new List<FAQ>();
+    var inquiries = ViewBag.Inquiries as IEnumerable<ContactInquiry> ?? new List<ContactInquiry>();
+}
+
+<!-- Alert Notification banners -->
+@if (TempData["SupportSuccess"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show rounded-0 border-0 bg-success text-white py-3 mb-4" role="alert">
+        <i class="bi bi-check-circle-fill me-2"></i> @TempData["SupportSuccess"]
+        <button type="button" class="btn-close btn-close-white" data-bs-disabled="alert" aria-label="Close"></button>
+    </div>
+}
+@if (TempData["SupportError"] != null)
+{
+    <div class="alert alert-danger alert-dismissible fade show rounded-0 border-0 bg-danger text-white py-3 mb-4" role="alert">
+        <i class="bi bi-exclamation-triangle-fill me-2"></i> @TempData["SupportError"]
+        <button type="button" class="btn-close btn-close-white" data-bs-disabled="alert" aria-label="Close"></button>
+    </div>
+}
+
+<div class="card border-0 rounded-0 shadow-sm bg-white text-dark">
+    <div class="card-header bg-white border-bottom py-3">
+        <!-- Tab Navigation -->
+        <ul class="nav nav-tabs card-header-tabs border-bottom-0 gap-1" id="supportTabs" role="tablist">
+            <li class="nav-item" role="presentation">
+                <button class="nav-link active text-uppercase fw-bold rounded-0" id="categories-tab" data-bs-toggle="tab" data-bs-target="#categories" type="button" role="tab" aria-controls="categories" aria-selected="true" style="font-size: 0.8rem; letter-spacing: 0.5px;">
+                    <i class="bi bi-tags me-1"></i> Categories
+                </button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link text-uppercase fw-bold rounded-0" id="coupons-tab" data-bs-toggle="tab" data-bs-target="#coupons" type="button" role="tab" aria-controls="coupons" aria-selected="false" style="font-size: 0.8rem; letter-spacing: 0.5px;">
+                    <i class="bi bi-ticket-perforated me-1"></i> Coupons
+                </button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link text-uppercase fw-bold rounded-0" id="banners-tab" data-bs-toggle="tab" data-bs-target="#banners" type="button" role="tab" aria-controls="banners" aria-selected="false" style="font-size: 0.8rem; letter-spacing: 0.5px;">
+                    <i class="bi bi-images me-1"></i> Banners
+                </button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link text-uppercase fw-bold rounded-0" id="faqs-tab" data-bs-toggle="tab" data-bs-target="#faqs" type="button" role="tab" aria-controls="faqs" aria-selected="false" style="font-size: 0.8rem; letter-spacing: 0.5px;">
+                    <i class="bi bi-question-circle me-1"></i> FAQs
+                </button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link text-uppercase fw-bold rounded-0" id="inquiries-tab" data-bs-toggle="tab" data-bs-target="#inquiries" type="button" role="tab" aria-controls="inquiries" aria-selected="false" style="font-size: 0.8rem; letter-spacing: 0.5px;">
+                    <i class="bi bi-envelope-paper me-1"></i> Inquiries
+                    @if (inquiries.Count(i => !i.IsReplied) > 0)
+                    {
+                        <span class="badge bg-danger rounded-0 ms-1">@inquiries.Count(i => !i.IsReplied)</span>
+                    }
+                </button>
+            </li>
+        </ul>
+    </div>
+    
+    <div class="card-body p-4 bg-light-matte">
+        <div class="tab-content" id="supportTabsContent">
+            
+            <!-- 1. CATEGORIES TAB -->
+            <div class="tab-pane fade show active" id="categories" role="tabpanel" aria-labelledby="categories-tab">
+                <div class="row g-4">
+                    <div class="col-lg-4">
+                        <div class="card border-0 rounded-0 shadow-sm p-4 bg-white">
+                            <h6 class="text-uppercase fw-bold text-dark tracking-wider mb-3"><i class="bi bi-plus-circle text-gold me-2"></i> Create Category</h6>
+                            <form asp-area="Admin" asp-controller="Support" asp-action="CreateCategory" method="post">
+                                <div class="mb-3">
+                                    <label for="categoryName" class="form-label fw-semibold">Category Name <span class="text-danger">*</span></label>
+                                    <input type="text" class="form-control rounded-0" id="categoryName" name="categoryName" placeholder="e.g. Daily Wear, Oudh" required />
+                                </div>
+                                <div class="mb-3">
+                                    <label for="description" class="form-label fw-semibold">Description</label>
+                                    <textarea class="form-control rounded-0" id="description" name="description" rows="3" placeholder="Category thematic statement."></textarea>
+                                </div>
+                                <div class="mb-3">
+                                    <label for="imageUrl" class="form-label fw-semibold">Category Image Path</label>
+                                    <input type="text" class="form-control rounded-0" id="imageUrl" name="imageUrl" placeholder="e.g. /images/categories/daily.jpg" />
+                                </div>
+                                <button type="submit" class="btn btn-gold w-100 rounded-0 text-uppercase fw-semibold" style="font-size: 0.8rem;">
+                                    Save Category
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                    <div class="col-lg-8">
+                        <div class="card border-0 rounded-0 shadow-sm bg-white p-3">
+                            <h6 class="text-uppercase fw-bold text-dark tracking-wider mb-3"><i class="bi bi-list-task text-gold me-2"></i> Category Directory</h6>
+                            <div class="table-responsive">
+                                <table class="table align-middle">
+                                    <thead class="table-light text-uppercase text-muted" style="font-size: 0.7rem;">
+                                        <tr>
+                                            <th>Image</th>
+                                            <th>Name</th>
+                                            <th>Description</th>
+                                            <th class="text-end">Actions</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody style="font-size: 0.85rem;">
+                                        @foreach (var cat in categories)
+                                        {
+                                            <tr>
+                                                <td style="width: 60px;">
+                                                    <img src="@(string.IsNullOrEmpty(cat.ImageUrl) ? "/images/categories/placeholder.jpg" : cat.ImageUrl)" class="img-thumbnail rounded-0 border-0 p-0" style="width: 40px; height: 40px; object-fit: cover;" />
+                                                </td>
+                                                <td class="fw-bold">@cat.Name</td>
+                                                <td>@cat.Description</td>
+                                                <td class="text-end">
+                                                    <form asp-area="Admin" asp-controller="Support" asp-action="DeleteCategory" asp-route-id="@cat.Id" method="post" onsubmit="return confirm('Are you sure you want to delete this category?');" class="d-inline">
+                                                        <button type="submit" class="btn btn-outline-danger btn-sm rounded-0"><i class="bi bi-trash"></i></button>
+                                                    </form>
+                                                </td>
+                                            </tr>
+                                        }
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 2. COUPONS TAB -->
+            <div class="tab-pane fade" id="coupons" role="tabpanel" aria-labelledby="coupons-tab">
+                <div class="row g-4">
+                    <div class="col-lg-4">
+                        <div class="card border-0 rounded-0 shadow-sm p-4 bg-white">
+                            <h6 class="text-uppercase fw-bold text-dark tracking-wider mb-3"><i class="bi bi-plus-circle text-gold me-2"></i> Create Coupon</h6>
+                            <form asp-area="Admin" asp-controller="Support" asp-action="CreateCoupon" method="post">
+                                <div class="mb-3">
+                                    <label class="form-label fw-semibold">Coupon Code <span class="text-danger">*</span></label>
+                                    <input type="text" name="CouponCode" class="form-control rounded-0 text-uppercase" placeholder="e.g. SEYARA15" required />
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label fw-semibold">Discount Type <span class="text-danger">*</span></label>
+                                    <select name="DiscountType" class="form-select rounded-0" required>
+                                        <option value="Percentage">Percentage (%)</option>
+                                        <option value="FixedAmount">Fixed Amount (₹)</option>
+                                    </select>
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label fw-semibold">Discount Value <span class="text-danger">*</span></label>
+                                    <input type="number" step="0.01" name="DiscountValue" class="form-control rounded-0" placeholder="e.g. 15 or 250" required />
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label fw-semibold">Min Order Amount (₹)</label>
+                                    <input type="number" step="0.01" name="MinimumOrderAmount" class="form-control rounded-0" placeholder="0.00" value="0.00" />
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label fw-semibold">Usage Limit</label>
+                                    <input type="number" name="UsageLimit" class="form-control rounded-0" placeholder="Unlimited" />
+                                </div>
+                                <button type="submit" class="btn btn-gold w-100 rounded-0 text-uppercase fw-semibold" style="font-size: 0.8rem;">
+                                    Save Coupon
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                    <div class="col-lg-8">
+                        <div class="card border-0 rounded-0 shadow-sm bg-white p-3">
+                            <h6 class="text-uppercase fw-bold text-dark tracking-wider mb-3"><i class="bi bi-tag text-gold me-2"></i> Active Promotion Coupons</h6>
+                            <div class="table-responsive">
+                                <table class="table align-middle">
+                                    <thead class="table-light text-uppercase text-muted" style="font-size: 0.7rem;">
+                                        <tr>
+                                            <th>Code</th>
+                                            <th>Discount</th>
+                                            <th>Min Order</th>
+                                            <th>Limit</th>
+                                            <th>Status</th>
+                                            <th class="text-end">Actions</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody style="font-size: 0.85rem;">
+                                        @foreach (var coup in coupons)
+                                        {
+                                            <tr>
+                                                <td class="fw-bold text-gold">@coup.CouponCode</td>
+                                                <td>
+                                                    @if (coup.DiscountType == "Percentage")
+                                                    {
+                                                        <span>@coup.DiscountValue.ToString("F0")% OFF</span>
+                                                    }
+                                                    else
+                                                    {
+                                                        <span>₹@coup.DiscountValue.ToString("N2") OFF</span>
+                                                    }
+                                                </td>
+                                                <td>₹@coup.MinimumOrderAmount.ToString("N2")</td>
+                                                <td>@(coup.UsageLimit?.ToString() ?? "Unlimited") (Used: @coup.UsageCount)</td>
+                                                <td>
+                                                    <span class="badge @(coup.IsActive ? "bg-success" : "bg-secondary") rounded-0 text-uppercase">
+                                                        @(coup.IsActive ? "Active" : "Inactive")
+                                                    </span>
+                                                </td>
+                                                <td class="text-end">
+                                                    <form asp-area="Admin" asp-controller="Support" asp-action="DeleteCoupon" asp-route-id="@coup.Id" method="post" onsubmit="return confirm('Delete coupon?');" class="d-inline">
+                                                        <button type="submit" class="btn btn-outline-danger btn-sm rounded-0"><i class="bi bi-trash"></i></button>
+                                                    </form>
+                                                </td>
+                                            </tr>
+                                        }
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 3. BANNERS TAB -->
+            <div class="tab-pane fade" id="banners" role="tabpanel" aria-labelledby="banners-tab">
+                <div class="row g-4">
+                    <div class="col-lg-4">
+                        <div class="card border-0 rounded-0 shadow-sm p-4 bg-white">
+                            <h6 class="text-uppercase fw-bold text-dark tracking-wider mb-3"><i class="bi bi-plus-circle text-gold me-2"></i> Create Banner Slider</h6>
+                            <form asp-area="Admin" asp-controller="Support" asp-action="CreateBanner" method="post">
+                                <div class="mb-3">
+                                    <label class="form-label fw-semibold">Title Headline</label>
+                                    <input type="text" name="Title" class="form-control rounded-0" placeholder="e.g. SEYARA – Signature Luxury" />
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label fw-semibold">Subtitle Text</label>
+                                    <input type="text" name="Subtitle" class="form-control rounded-0" placeholder="e.g. 30% Oil Concentrates" />
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label fw-semibold">Banner Image URL <span class="text-danger">*</span></label>
+                                    <input type="text" name="ImageUrl" class="form-control rounded-0" placeholder="e.g. /images/banners/hero1.jpg" required />
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label fw-semibold">Destination Redirect Link</label>
+                                    <input type="text" name="LinkUrl" class="form-control rounded-0" placeholder="e.g. /Shop" />
+                                </div>
+                                <div class="row">
+                                    <div class="col-6 mb-3">
+                                        <label class="form-label fw-semibold">Position</label>
+                                        <select name="Position" class="form-select rounded-0">
+                                            <option value="HomeHero">HomeHero</option>
+                                            <option value="CollectionPromo">CollectionPromo</option>
+                                        </select>
+                                    </div>
+                                    <div class="col-6 mb-3">
+                                        <label class="form-label fw-semibold">Display Order</label>
+                                        <input type="number" name="DisplayOrder" class="form-control rounded-0" value="0" />
+                                    </div>
+                                </div>
+                                <button type="submit" class="btn btn-gold w-100 rounded-0 text-uppercase fw-semibold" style="font-size: 0.8rem;">
+                                    Save Banner
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                    <div class="col-lg-8">
+                        <div class="card border-0 rounded-0 shadow-sm bg-white p-3">
+                            <h6 class="text-uppercase fw-bold text-dark tracking-wider mb-3"><i class="bi bi-window text-gold me-2"></i> Store Slides & Promos</h6>
+                            <div class="table-responsive">
+                                <table class="table align-middle">
+                                    <thead class="table-light text-uppercase text-muted" style="font-size: 0.7rem;">
+                                        <tr>
+                                            <th>Thumbnail</th>
+                                            <th>Overlay Copy</th>
+                                            <th>Location</th>
+                                            <th>Sorting</th>
+                                            <th class="text-end">Actions</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody style="font-size: 0.85rem;">
+                                        @foreach (var banner in banners)
+                                        {
+                                            <tr>
+                                                <td style="width: 100px;">
+                                                    <img src="@banner.ImageUrl" class="img-thumbnail rounded-0 border-0 p-0 bg-dark" style="width: 80px; height: 45px; object-fit: cover;" />
+                                                </td>
+                                                <td>
+                                                    <div class="fw-bold">@banner.Title</div>
+                                                    <small class="text-muted text-truncate d-block" style="max-width: 200px;">@banner.Subtitle</small>
+                                                </td>
+                                                <td><span class="badge bg-dark-matte text-light rounded-0">@banner.Position</span></td>
+                                                <td>@banner.DisplayOrder</td>
+                                                <td class="text-end">
+                                                    <form asp-area="Admin" asp-controller="Support" asp-action="DeleteBanner" asp-route-id="@banner.Id" method="post" onsubmit="return confirm('Delete banner?');" class="d-inline">
+                                                        <button type="submit" class="btn btn-outline-danger btn-sm rounded-0"><i class="bi bi-trash"></i></button>
+                                                    </form>
+                                                </td>
+                                            </tr>
+                                        }
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 4. FAQS TAB -->
+            <div class="tab-pane fade" id="faqs" role="tabpanel" aria-labelledby="faqs-tab">
+                <div class="row g-4">
+                    <div class="col-lg-4">
+                        <div class="card border-0 rounded-0 shadow-sm p-4 bg-white">
+                            <h6 class="text-uppercase fw-bold text-dark tracking-wider mb-3"><i class="bi bi-plus-circle text-gold me-2"></i> Create FAQ</h6>
+                            <form asp-area="Admin" asp-controller="Support" asp-action="CreateFaq" method="post">
+                                <div class="mb-3">
+                                    <label class="form-label fw-semibold">Question Query <span class="text-danger">*</span></label>
+                                    <input type="text" name="Question" class="form-control rounded-0" placeholder="e.g. How long do these fragrances last?" required />
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label fw-semibold">Answer Response <span class="text-danger">*</span></label>
+                                    <textarea name="Answer" class="form-control rounded-0" rows="4" placeholder="Detailed response for customers." required></textarea>
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label fw-semibold">Sorting Order</label>
+                                    <input type="number" name="DisplayOrder" class="form-control rounded-0" value="0" />
+                                </div>
+                                <button type="submit" class="btn btn-gold w-100 rounded-0 text-uppercase fw-semibold" style="font-size: 0.8rem;">
+                                    Save FAQ
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                    <div class="col-lg-8">
+                        <div class="card border-0 rounded-0 shadow-sm bg-white p-3">
+                            <h6 class="text-uppercase fw-bold text-dark tracking-wider mb-3"><i class="bi bi-question-circle text-gold me-2"></i> Store Q&As</h6>
+                            <div class="accordion accordion-flush" id="faqAccordion">
+                                @{ var count = 0; }
+                                @foreach (var faq in faqs)
+                                {
+                                    count++;
+                                    <div class="accordion-item border-bottom">
+                                        <h2 class="accordion-header d-flex justify-content-between align-items-center bg-white pe-3" id="heading-@faq.FaqId">
+                                            <button class="accordion-button collapsed fw-bold text-dark border-0 bg-transparent rounded-0 shadow-none" type="button" data-bs-toggle="collapse" data-bs-target="#collapse-@faq.FaqId" aria-expanded="false" aria-controls="collapse-@faq.FaqId">
+                                                Q. @faq.Question
+                                            </button>
+                                            <form asp-area="Admin" asp-controller="Support" asp-action="DeleteFaq" asp-route-id="@faq.FaqId" method="post" onsubmit="return confirm('Delete FAQ?');" class="ms-2">
+                                                <button type="submit" class="btn btn-outline-danger btn-sm rounded-0 border-0"><i class="bi bi-trash"></i></button>
+                                            </form>
+                                        </h2>
+                                        <div id="collapse-@faq.FaqId" class="accordion-collapse collapse" aria-labelledby="heading-@faq.FaqId" data-bs-parent="#faqAccordion">
+                                            <div class="accordion-body text-muted" style="font-size: 0.85rem;">
+                                                @faq.Answer
+                                            </div>
+                                        </div>
+                                    </div>
+                                }
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 5. CONTACT INQUIRIES TAB -->
+            <div class="tab-pane fade" id="inquiries" role="tabpanel" aria-labelledby="inquiries-tab">
+                <div class="card border-0 rounded-0 shadow-sm bg-white p-3">
+                    <h6 class="text-uppercase fw-bold text-dark tracking-wider mb-3"><i class="bi bi-inbox text-gold me-2"></i> Contact Inbox Inquiries</h6>
+                    <div class="table-responsive">
+                        <table class="table align-middle">
+                            <thead class="table-light text-uppercase text-muted" style="font-size: 0.7rem;">
+                                <tr>
+                                    <th>Sender Details</th>
+                                    <th>Subject & Message</th>
+                                    <th>Received Date</th>
+                                    <th>Status</th>
+                                    <th class="text-end">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody style="font-size: 0.85rem;">
+                                @if (!inquiries.Any())
+                                {
+                                    <tr>
+                                        <td colspan="5" class="text-center py-4 text-muted">No message inquiries in inbox.</td>
+                                    </tr>
+                                }
+                                else
+                                {
+                                    foreach (var inq in inquiries)
+                                    {
+                                        <tr>
+                                            <td>
+                                                <div class="fw-bold">@inq.Name</div>
+                                                <small class="text-muted d-block">@inq.Email</small>
+                                                @if (!string.IsNullOrEmpty(inq.Phone))
+                                                {
+                                                    <small class="text-muted d-block">Tel: @inq.Phone</small>
+                                                }
+                                            </td>
+                                            <td>
+                                                <div class="fw-bold text-dark">Subject: @inq.Subject</div>
+                                                <p class="text-muted mb-0 mt-1" style="font-size: 0.8rem; max-width: 400px; white-space: normal;">@inq.Message</p>
+                                            </td>
+                                            <td>@inq.CreatedDate.ToString("dd MMM yyyy HH:mm")</td>
+                                            <td>
+                                                @if (inq.IsReplied)
+                                                {
+                                                    <span class="badge bg-success rounded-0 text-uppercase">Replied</span>
+                                                }
+                                                else
+                                                {
+                                                    <span class="badge bg-warning text-dark rounded-0 text-uppercase">New / Unreplied</span>
+                                                }
+                                            </td>
+                                            <td class="text-end">
+                                                <div class="d-flex justify-content-end gap-1">
+                                                    @if (!inq.IsReplied)
+                                                    {
+                                                        <form asp-area="Admin" asp-controller="Support" asp-action="MarkInquiryReplied" asp-route-id="@inq.Id" method="post" class="d-inline">
+                                                            <button type="submit" class="btn btn-outline-success btn-sm rounded-0" title="Mark Replied">
+                                                                <i class="bi bi-check-lg"></i>
+                                                            </button>
+                                                        </form>
+                                                    }
+                                                    <form asp-area="Admin" asp-controller="Support" asp-action="DeleteInquiry" asp-route-id="@inq.Id" method="post" onsubmit="return confirm('Delete message log permanently?');" class="d-inline">
+                                                        <button type="submit" class="btn btn-outline-danger btn-sm rounded-0" title="Delete">
+                                                            <i class="bi bi-trash"></i>
+                                                        </button>
+                                                    </form>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    }
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+            
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        $(document).ready(function() {
+            // Keep current tab active on page reload/navigation if needed
+            var hash = window.location.hash;
+            if (hash) {
+                $('.nav-tabs button[data-bs-target="' + hash + '"]').tab('show');
+            }
+            $('.nav-tabs button').on('shown.bs.tab', function (e) {
+                window.location.hash = e.target.getAttribute('data-bs-target');
+            });
+        });
+    </script>
+}

@@ -1,0 +1,275 @@
+@model HomeViewModel
+@{
+    ViewData["Title"] = "Seyara Perfumes - Signature of Elegance";
+}
+
+<!-- 1. Hero Banner Section -->
+<section class="hero-section text-white d-flex align-items-center position-relative py-5">
+    <div class="container py-5 my-5">
+        <div class="row">
+            <div class="col-lg-8">
+                <h1 class="display-3 text-uppercase tracking-widest text-gold mb-3 fw-bold animate-fade-in">Seyara – A Signature of Elegance</h1>
+                <p class="lead text-uppercase tracking-wider mb-5 animate-fade-in-delayed text-white-80">Discover luxury-inspired long-lasting fragrances crafted for every unforgettable moment.</p>
+                <div class="d-flex flex-wrap gap-3 animate-fade-in-button">
+                    <a asp-controller="Product" asp-action="Index" class="btn btn-gold px-5 py-3 text-uppercase tracking-widest text-dark fw-bold">Shop Now</a>
+                    <a href="#collections" class="btn btn-outline-gold px-5 py-3 text-uppercase tracking-widest text-white fw-bold">Explore Collections</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- 2. Scrolling Feature Strip -->
+<div class="marquee-container w-100">
+    <div class="marquee-content">
+        <span class="marquee-item">Luxury Fragrance</span>
+        <span class="marquee-item">Extrait de Parfum</span>
+        <span class="marquee-item">Long-Lasting Scent</span>
+        <span class="marquee-item">Signature Aroma</span>
+        <span class="marquee-item">Premium Perfume</span>
+        <span class="marquee-item">Bold Fragrance</span>
+        <span class="marquee-item">Cruelty Free</span>
+        <span class="marquee-item">30% Oil Concentration</span>
+    </div>
+    <!-- Duplicate text content to allow seamless loop -->
+    <div class="marquee-content" aria-hidden="true">
+        <span class="marquee-item">Luxury Fragrance</span>
+        <span class="marquee-item">Extrait de Parfum</span>
+        <span class="marquee-item">Long-Lasting Scent</span>
+        <span class="marquee-item">Signature Aroma</span>
+        <span class="marquee-item">Premium Perfume</span>
+        <span class="marquee-item">Bold Fragrance</span>
+        <span class="marquee-item">Cruelty Free</span>
+        <span class="marquee-item">30% Oil Concentration</span>
+    </div>
+</div>
+
+<!-- 3. Featured Products Section -->
+<section class="container py-5 my-5">
+    <div class="text-center mb-5">
+        <h2 class="text-uppercase tracking-widest fw-bold">Featured Creations</h2>
+        <div class="gold-divider mx-auto my-3"></div>
+        <p class="text-muted">Hand-selected luxury extraits formulated with a rich 30% oil concentration.</p>
+    </div>
+
+    <div class="row g-4 justify-content-center">
+        @if (Model.FeaturedProducts != null && Model.FeaturedProducts.Any())
+        {
+            @foreach (var product in Model.FeaturedProducts)
+            {
+                // Dynamic size and pricing parameters for interactive display
+                decimal orig50 = product.Price;
+                decimal sale50 = product.Price;
+                decimal orig100 = product.Price * 1.6m;
+                decimal sale100 = product.Price * 1.6m;
+
+                if (product.Id == 1) { orig50 = 1499; sale50 = 1199; orig100 = 2499; sale100 = 1999; }
+                else if (product.Id == 2) { orig50 = 1399; sale50 = 1099; orig100 = 2299; sale100 = 1799; }
+                else if (product.Id == 3) { orig50 = 1299; sale50 = 999;  orig100 = 2099; sale100 = 1599; }
+                else if (product.Id == 4) { orig50 = 1599; sale50 = 1299; orig100 = 2699; sale100 = 2199; }
+
+                int discount50 = (int)(((orig50 - sale50) / orig50) * 100);
+                int discount100 = (int)(((orig100 - sale100) / orig100) * 100);
+
+                <div class="col-lg-3 col-md-6">
+                    <div class="card h-100 border-0 rounded-0 shadow-sm product-card text-center position-relative" id="product-card-@product.Id">
+                        
+                        <!-- Discount Badge -->
+                        <div class="card-badge-container">
+                            <span class="badge badge-gold discount-badge">@discount50% OFF</span>
+                        </div>
+
+                        <!-- Product Image -->
+                        <div class="bg-light p-3 position-relative overflow-hidden" style="height: 280px; display: flex; align-items: center; justify-content: center;">
+                            <img src="@product.ImageUrl" class="img-fluid rounded-0" alt="@product.Name" onerror="this.onerror=null; this.src='/images/products/placeholder.jpg';">
+                        </div>
+
+                        <div class="card-body d-flex flex-column justify-content-between p-4">
+                            <div>
+                                <!-- Inspired By Text -->
+                                <small class="text-uppercase text-muted d-block mb-1 tracking-wider" style="font-size: 0.7rem;">@product.InspiredBy</small>
+                                
+                                <!-- Product Name -->
+                                <h5 class="card-title text-uppercase fw-bold mb-3">@product.Name</h5>
+                                
+                                <!-- Size Options (Interactive Toggle) -->
+                                <div class="d-flex justify-content-center gap-2 mb-3 size-options-container">
+                                    <span class="size-badge active" 
+                                          data-size="50ml" 
+                                          data-orig="₹@orig50" 
+                                          data-sale="₹@sale50" 
+                                          data-discount="@discount50% OFF">50ml</span>
+                                    <span class="size-badge" 
+                                          data-size="100ml" 
+                                          data-orig="₹@orig100" 
+                                          data-sale="₹@sale100" 
+                                          data-discount="@discount100% OFF">100ml</span>
+                                </div>
+
+                                <!-- Price Display -->
+                                <div class="price-container mb-3">
+                                    <span class="text-decoration-line-through text-muted me-2 orig-price-display">₹@orig50</span>
+                                    <span class="text-gold fw-bold fs-5 sale-price-display">₹@sale50</span>
+                                </div>
+                            </div>
+
+                            <!-- Add to Cart / Checkout form -->
+                            <form asp-controller="Cart" asp-action="Add" method="post" class="add-to-cart-form">
+                                <input type="hidden" name="productId" value="@product.Id" />
+                                <input type="hidden" name="quantity" value="1" />
+                                <input type="hidden" name="selectedVolume" class="selected-volume-input" value="50ml" />
+                                <button type="submit" class="btn btn-dark rounded-0 w-100 py-2 text-uppercase tracking-wider small fw-bold">Add to Bag</button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            }
+        }
+        else
+        {
+            <div class="col-12 text-center py-5">
+                <p class="text-muted">No featured perfumes available. Populate SQL database tables to display catalog items.</p>
+            </div>
+        }
+    </div>
+</section>
+
+<!-- 4. Brand Story Section -->
+<section class="story-section py-5 my-5" id="about">
+    <div class="container text-center py-5">
+        <h3 class="text-uppercase tracking-widest mb-3 fw-bold">Our Philosophy</h3>
+        <div class="gold-divider mx-auto mb-4"></div>
+        <p class="story-quote">"Fragrance is more than something you wear. It is a memory, a mood, and a statement. Seyara is created for those who want every moment to feel unforgettable."</p>
+        <p class="text-muted small mt-4 text-uppercase tracking-widest">- The Seyara Artisans</p>
+    </div>
+</section>
+
+<!-- 5. Commitment Section -->
+<section class="container py-5 my-5">
+    <div class="text-center mb-5">
+        <h2 class="text-uppercase tracking-widest fw-bold">Our Promise</h2>
+        <div class="gold-divider mx-auto my-3"></div>
+        <p class="text-muted">Luxury formulations built on quality and ethical standards.</p>
+    </div>
+
+    <div class="row g-4 text-center">
+        <!-- Commitment Card 1 -->
+        <div class="col-md-3 col-sm-6">
+            <div class="card p-4 commitment-card shadow-sm rounded-0">
+                <div class="icon-container">
+                    <i class="bi bi-heart-fill fs-2"></i>
+                </div>
+                <h6 class="text-uppercase fw-bold mb-2">Cruelty Free</h6>
+                <p class="text-muted small mb-0">We commit to ethical, animal-friendly standards across all perfume extraits.</p>
+            </div>
+        </div>
+        <!-- Commitment Card 2 -->
+        <div class="col-md-3 col-sm-6">
+            <div class="card p-4 commitment-card shadow-sm rounded-0">
+                <div class="icon-container">
+                    <i class="bi bi-hourglass-split fs-2"></i>
+                </div>
+                <h6 class="text-uppercase fw-bold mb-2">06–12H Longevity</h6>
+                <p class="text-muted small mb-0">Formulated with 30% concentration of natural perfume oils to linger all day.</p>
+            </div>
+        </div>
+        <!-- Commitment Card 3 -->
+        <div class="col-md-3 col-sm-6">
+            <div class="card p-4 commitment-card shadow-sm rounded-0">
+                <div class="icon-container">
+                    <i class="bi bi-gem fs-2"></i>
+                </div>
+                <h6 class="text-uppercase fw-bold mb-2">Premium Quality</h6>
+                <p class="text-muted small mb-0">Exquisite raw materials carefully balanced for rich note projections.</p>
+            </div>
+        </div>
+        <!-- Commitment Card 4 -->
+        <div class="col-md-3 col-sm-6">
+            <div class="card p-4 commitment-card shadow-sm rounded-0">
+                <div class="icon-container">
+                    <i class="bi bi-rulers fs-2"></i>
+                </div>
+                <h6 class="text-uppercase fw-bold mb-2">Luxury Design</h6>
+                <p class="text-muted small mb-0">Minimalist heavy glass geometries designed for contemporary vanities.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- 6. Collection Section -->
+<section class="container py-5 my-5" id="collections">
+    <div class="text-center mb-5">
+        <h2 class="text-uppercase tracking-widest fw-bold">Explore Collections</h2>
+        <div class="gold-divider mx-auto my-3"></div>
+        <p class="text-muted">Find the perfect matches tailored for genders and specific wear occasions</p>
+    </div>
+
+    <div class="row g-4">
+        <!-- Collection 1: Men -->
+        <div class="col-lg-4 col-md-6">
+            <div class="collection-card">
+                <img src="/images/categories/men.jpg" alt="Men's Collection" onerror="this.onerror=null; this.src='/images/categories/placeholder.jpg';">
+                <div class="collection-overlay">
+                    <h4 class="text-uppercase fw-bold tracking-wider mb-1">Men</h4>
+                    <p class="text-white-50 small mb-3">Refined, powerful wood and leather combinations.</p>
+                    <a asp-controller="Product" asp-action="Index" asp-route-categoryId="1" class="btn btn-outline-light btn-sm text-uppercase px-4 font-weight-bold rounded-0 align-self-start">Explore</a>
+                </div>
+            </div>
+        </div>
+        <!-- Collection 2: Women -->
+        <div class="col-lg-4 col-md-6">
+            <div class="collection-card">
+                <img src="/images/categories/women.jpg" alt="Women's Collection" onerror="this.onerror=null; this.src='/images/categories/placeholder.jpg';">
+                <div class="collection-overlay">
+                    <h4 class="text-uppercase fw-bold tracking-wider mb-1">Women</h4>
+                    <p class="text-white-50 small mb-3">Captivating floral bouquets and sweet vanilla traces.</p>
+                    <a asp-controller="Product" asp-action="Index" asp-route-categoryId="2" class="btn btn-outline-light btn-sm text-uppercase px-4 font-weight-bold rounded-0 align-self-start">Explore</a>
+                </div>
+            </div>
+        </div>
+        <!-- Collection 3: Unisex -->
+        <div class="col-lg-4 col-md-6">
+            <div class="collection-card">
+                <img src="/images/categories/unisex.jpg" alt="Unisex Collection" onerror="this.onerror=null; this.src='/images/categories/placeholder.jpg';">
+                <div class="collection-overlay">
+                    <h4 class="text-uppercase fw-bold tracking-wider mb-1">Unisex</h4>
+                    <p class="text-white-50 small mb-3">Universal signatures defying gender boundary constraints.</p>
+                    <a asp-controller="Product" asp-action="Index" asp-route-categoryId="3" class="btn btn-outline-light btn-sm text-uppercase px-4 font-weight-bold rounded-0 align-self-start">Explore</a>
+                </div>
+            </div>
+        </div>
+        <!-- Collection 4: Daily Wear -->
+        <div class="col-lg-4 col-md-6">
+            <div class="collection-card">
+                <img src="/images/categories/daily.jpg" alt="Daily Wear" onerror="this.onerror=null; this.src='/images/categories/placeholder.jpg';">
+                <div class="collection-overlay">
+                    <h4 class="text-uppercase fw-bold tracking-wider mb-1">Daily Wear</h4>
+                    <p class="text-white-50 small mb-3">Uplifting citrus sprays and fresh floral traces for routine days.</p>
+                    <a asp-controller="Product" asp-action="Index" asp-route-categoryId="4" class="btn btn-outline-light btn-sm text-uppercase px-4 font-weight-bold rounded-0 align-self-start">Explore</a>
+                </div>
+            </div>
+        </div>
+        <!-- Collection 5: Date Night -->
+        <div class="col-lg-4 col-md-6">
+            <div class="collection-card">
+                <img src="/images/categories/date.jpg" alt="Date Night" onerror="this.onerror=null; this.src='/images/categories/placeholder.jpg';">
+                <div class="collection-overlay">
+                    <h4 class="text-uppercase fw-bold tracking-wider mb-1">Date Night</h4>
+                    <p class="text-white-50 small mb-3">Romantic amber, musk, and saffron selections for high magnetism.</p>
+                    <a asp-controller="Product" asp-action="Index" asp-route-categoryId="5" class="btn btn-outline-light btn-sm text-uppercase px-4 font-weight-bold rounded-0 align-self-start">Explore</a>
+                </div>
+            </div>
+        </div>
+        <!-- Collection 6: Festive Wear -->
+        <div class="col-lg-4 col-md-6">
+            <div class="collection-card">
+                <img src="/images/categories/festive.jpg" alt="Festive Wear" onerror="this.onerror=null; this.src='/images/categories/placeholder.jpg';">
+                <div class="collection-overlay">
+                    <h4 class="text-uppercase fw-bold tracking-wider mb-1">Festive Wear</h4>
+                    <p class="text-white-50 small mb-3">Rich orientals, warm oud, and spices for celebrations.</p>
+                    <a asp-controller="Product" asp-action="Index" asp-route-categoryId="6" class="btn btn-outline-light btn-sm text-uppercase px-4 font-weight-bold rounded-0 align-self-start">Explore</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>

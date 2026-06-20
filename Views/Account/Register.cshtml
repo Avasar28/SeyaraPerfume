@@ -1,0 +1,80 @@
+@model RegisterViewModel
+@{
+    ViewData["Title"] = "Create Customer Account";
+}
+
+<div class="container py-5 my-4">
+    <div class="row justify-content-center">
+        <div class="col-md-8 col-lg-6">
+            <div class="card bg-white border border-gold-subtle rounded-0 p-4 p-md-5 shadow-sm">
+                <div class="text-center mb-4">
+                    <small class="text-uppercase tracking-widest text-gold d-block mb-1">Join Seyara</small>
+                    <h2 class="text-uppercase tracking-widest fw-bold text-dark">Create Account</h2>
+                    <div class="gold-divider mx-auto my-3"></div>
+                </div>
+
+                <form asp-action="Register" method="post">
+                    <div asp-validation-summary="ModelOnly" class="text-danger small mb-3"></div>
+
+                    <div class="row g-3 mb-3">
+                        <!-- First Name -->
+                        <div class="col-md-6">
+                            <label asp-for="FirstName" class="form-label small text-muted text-uppercase tracking-wider">First Name</label>
+                            <input asp-for="FirstName" class="form-control rounded-0 bg-light" placeholder="John" required />
+                            <span asp-validation-for="FirstName" class="text-danger small"></span>
+                        </div>
+                        
+                        <!-- Last Name -->
+                        <div class="col-md-6">
+                            <label asp-for="LastName" class="form-label small text-muted text-uppercase tracking-wider">Last Name</label>
+                            <input asp-for="LastName" class="form-control rounded-0 bg-light" placeholder="Doe" required />
+                            <span asp-validation-for="LastName" class="text-danger small"></span>
+                        </div>
+                    </div>
+
+                    <!-- Email Address -->
+                    <div class="mb-3">
+                        <label asp-for="Email" class="form-label small text-muted text-uppercase tracking-wider">Email Address</label>
+                        <input asp-for="Email" class="form-control rounded-0 bg-light" placeholder="john.doe@example.com" required />
+                        <span asp-validation-for="Email" class="text-danger small"></span>
+                    </div>
+
+                    <!-- Contact Phone -->
+                    <div class="mb-3">
+                        <label asp-for="Phone" class="form-label small text-muted text-uppercase tracking-wider">Contact Phone</label>
+                        <input asp-for="Phone" class="form-control rounded-0 bg-light" placeholder="+91 XXXXX XXXXX" required />
+                        <span asp-validation-for="Phone" class="text-danger small"></span>
+                    </div>
+
+                    <div class="row g-3 mb-4">
+                        <!-- Password -->
+                        <div class="col-md-6">
+                            <label asp-for="Password" class="form-label small text-muted text-uppercase tracking-wider">Password</label>
+                            <input asp-for="Password" type="password" class="form-control rounded-0 bg-light" placeholder="••••••••" required />
+                            <span asp-validation-for="Password" class="text-danger small"></span>
+                        </div>
+
+                        <!-- Confirm Password -->
+                        <div class="col-md-6">
+                            <label asp-for="ConfirmPassword" class="form-label small text-muted text-uppercase tracking-wider">Confirm Password</label>
+                            <input asp-for="ConfirmPassword" type="password" class="form-control rounded-0 bg-light" placeholder="••••••••" required />
+                            <span asp-validation-for="ConfirmPassword" class="text-danger small"></span>
+                        </div>
+                    </div>
+
+                    <!-- Submit -->
+                    <button type="submit" class="btn btn-dark w-100 py-3 text-uppercase tracking-widest fw-bold mb-3">
+                        Create Account
+                    </button>
+                </form>
+
+                <div class="text-center mt-3 border-top border-gold-subtle pt-4">
+                    <span class="text-muted small">Already have an account?</span>
+                    <a asp-action="Login" class="text-gold text-decoration-none fw-bold small text-uppercase tracking-wider ms-2 hover-gold-underline">
+                        Sign In
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,108 @@
+@model IEnumerable<Order>
+@{
+    ViewData["Title"] = "My Orders";
+}
+
+<div class="container py-5">
+    <div class="text-center mb-5">
+        <small class="text-uppercase tracking-widest text-gold d-block mb-1">Customer Dashboard</small>
+        <h1 class="text-uppercase tracking-widest fw-bold">My Orders</h1>
+        <div class="gold-divider mx-auto my-3"></div>
+    </div>
+
+    <div class="row g-5">
+        <!-- Dashboard Navigation Column (Left) -->
+        <div class="col-lg-3">
+            <div class="card bg-white border border-gold-subtle rounded-0 p-4 shadow-sm mb-4">
+                <div class="text-center mb-4">
+                    <div class="rounded-circle bg-gold-subtle text-gold mx-auto d-flex align-items-center justify-content-center mb-3" style="width: 70px; height: 70px; font-size: 2rem;">
+                        <i class="bi bi-person-circle"></i>
+                    </div>
+                    <h5 class="text-uppercase fw-bold text-dark mb-0">@Context.Session.GetString("CustomerName")</h5>
+                    <small class="text-muted">Customer Portal</small>
+                </div>
+
+                <div class="nav flex-column nav-pills text-uppercase tracking-wider fs-7 gap-2">
+                    <a asp-action="Profile" class="nav-link border border-gold-subtle rounded-0 text-dark py-3 hover-gold-bg">
+                        <i class="bi bi-shield-lock me-2"></i>My Profile
+                    </a>
+                    <a asp-action="Orders" class="nav-link active text-center text-lg-start border rounded-0 py-3" style="background-color: var(--color-charcoal); border-color: var(--color-charcoal) !important;">
+                        <i class="bi bi-bag-check me-2"></i>My Orders
+                    </a>
+                    <a asp-action="Logout" class="nav-link text-center text-lg-start border border-gold-subtle rounded-0 text-danger py-3 hover-danger-bg">
+                        <i class="bi bi-box-arrow-right me-2"></i>Sign Out
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Orders Panel Column (Right) -->
+        <div class="col-lg-9">
+            <div class="card bg-white border border-gold-subtle rounded-0 p-4 shadow-sm">
+                <h5 class="text-uppercase tracking-wider fw-bold text-dark border-bottom border-gold-subtle pb-3 mb-4">Order History</h5>
+
+                @if (Model != null && Model.Any())
+                {
+                    <div class="table-responsive">
+                        <table class="table align-middle">
+                            <thead>
+                                <tr class="text-uppercase small tracking-wider text-muted border-bottom">
+                                    <th scope="col" class="pb-3 border-0">Order Number</th>
+                                    <th scope="col" class="pb-3 border-0 text-center">Date</th>
+                                    <th scope="col" class="pb-3 border-0 text-center">Total</th>
+                                    <th scope="col" class="pb-3 border-0 text-center">Status</th>
+                                    <th scope="col" class="pb-3 border-0 text-center">Payment</th>
+                                    <th scope="col" class="pb-3 border-0"></th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var order in Model)
+                                {
+                                    <tr class="border-bottom border-light">
+                                        <td class="py-3 fw-bold text-uppercase" style="font-size: 0.82rem;">
+                                            @order.OrderNumber
+                                        </td>
+                                        <td class="py-3 text-center small text-muted">
+                                            @order.OrderDate.ToString("yyyy-MM-dd")
+                                        </td>
+                                        <td class="py-3 text-center fw-semibold text-dark" style="font-size: 0.85rem;">
+                                            ₹@order.TotalAmount
+                                        </td>
+                                        <td class="py-3 text-center">
+                                            <span class="badge rounded-0 font-weight-bold text-uppercase px-3 py-2" 
+                                                  style="font-size: 0.65rem; 
+                                                         background-color: @(order.Status == "Confirmed" ? "rgba(40,167,69,0.1)" : "rgba(200,153,75,0.1)");
+                                                         color: @(order.Status == "Confirmed" ? "green" : "var(--color-gold)")">
+                                                @order.Status
+                                            </span>
+                                        </td>
+                                        <td class="py-3 text-center">
+                                            <span class="badge rounded-0 font-weight-bold text-uppercase px-3 py-2 @(order.PaymentStatus == "Paid" ? "bg-success text-white" : "bg-warning text-dark")" style="font-size: 0.65rem;">
+                                                @order.PaymentStatus
+                                            </span>
+                                        </td>
+                                        <td class="py-3 text-end">
+                                            <a asp-action="OrderDetail" asp-route-id="@order.Id" class="btn btn-outline-dark rounded-0 px-3 py-2 text-uppercase tracking-wider font-weight-semibold" style="font-size: 0.65rem;">
+                                                Details
+                                            </a>
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+                else
+                {
+                    <div class="text-center py-5">
+                        <i class="bi bi-receipt text-muted fs-1 mb-2 d-block"></i>
+                        <p class="text-muted">You haven't placed any orders yet.</p>
+                        <a asp-controller="Product" asp-action="Index" class="btn btn-dark rounded-0 px-4 py-2 text-uppercase tracking-wider small fw-bold mt-2">
+                            Shop Fragrances
+                        </a>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>

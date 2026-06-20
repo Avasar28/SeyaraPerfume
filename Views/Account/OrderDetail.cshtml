@@ -1,0 +1,211 @@
+@model Order
+@{
+    ViewData["Title"] = "Order Details";
+}
+
+<div class="container py-5">
+    <div class="text-center mb-5">
+        <small class="text-uppercase tracking-widest text-gold d-block mb-1">Customer Dashboard</small>
+        <h1 class="text-uppercase tracking-widest fw-bold">Order Details</h1>
+        <div class="gold-divider mx-auto my-3"></div>
+    </div>
+
+    <div class="row g-5">
+        <!-- Dashboard Navigation Column (Left) -->
+        <div class="col-lg-3">
+            <div class="card bg-white border border-gold-subtle rounded-0 p-4 shadow-sm mb-4">
+                <div class="text-center mb-4">
+                    <div class="rounded-circle bg-gold-subtle text-gold mx-auto d-flex align-items-center justify-content-center mb-3" style="width: 70px; height: 70px; font-size: 2rem;">
+                        <i class="bi bi-person-circle"></i>
+                    </div>
+                    <h5 class="text-uppercase fw-bold text-dark mb-0">@Context.Session.GetString("CustomerName")</h5>
+                    <small class="text-muted">Customer Portal</small>
+                </div>
+
+                <div class="nav flex-column nav-pills text-uppercase tracking-wider fs-7 gap-2">
+                    <a asp-action="Profile" class="nav-link border border-gold-subtle rounded-0 text-dark py-3 hover-gold-bg">
+                        <i class="bi bi-shield-lock me-2"></i>My Profile
+                    </a>
+                    <a asp-action="Orders" class="nav-link text-center text-lg-start border border-gold-subtle rounded-0 text-dark py-3 hover-gold-bg">
+                        <i class="bi bi-bag-check me-2"></i>My Orders
+                    </a>
+                    <a asp-action="Logout" class="nav-link text-center text-lg-start border border-gold-subtle rounded-0 text-danger py-3 hover-danger-bg">
+                        <i class="bi bi-box-arrow-right me-2"></i>Sign Out
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Order details Column (Right) -->
+        <div class="col-lg-9">
+            <div class="card bg-white border border-gold-subtle rounded-0 p-4 shadow-sm">
+                <!-- Back to orders -->
+                <div class="mb-4">
+                    <a asp-action="Orders" class="text-gold text-decoration-none small text-uppercase tracking-wider fw-bold hover-gold-underline">
+                        <i class="bi bi-arrow-left me-2"></i>Back to Order History
+                    </a>
+                </div>
+
+                @if (TempData["OrderSuccess"] != null)
+                {
+                    <div class="alert alert-success rounded-0 border-0 bg-success-subtle text-dark py-3 mb-4 small text-uppercase tracking-wider" role="alert">
+                        <i class="bi bi-check-circle-fill me-2 text-success"></i> @TempData["OrderSuccess"]
+                    </div>
+                }
+                @if (TempData["OrderError"] != null)
+                {
+                    <div class="alert alert-danger rounded-0 border-0 bg-danger-subtle text-dark py-3 mb-4 small text-uppercase tracking-wider" role="alert">
+                        <i class="bi bi-exclamation-triangle-fill me-2 text-danger"></i> @TempData["OrderError"]
+                    </div>
+                }
+
+                <div class="border-bottom border-gold-subtle pb-3 mb-4 d-flex flex-column flex-sm-row justify-content-between align-items-sm-center">
+                    <div>
+                        <span class="text-uppercase text-muted small tracking-wide d-block">Order Reference</span>
+                        <h5 class="text-uppercase fw-bold text-dark mb-0">@Model.OrderNumber</h5>
+                    </div>
+                    <div class="mt-2 mt-sm-0 text-sm-end">
+                        <span class="text-uppercase text-muted small tracking-wide d-block">Purchase Date</span>
+                        <h6 class="fw-semibold text-dark mb-0">@Model.OrderDate.ToString("MMMM dd, yyyy HH:mm")</h6>
+                    </div>
+                </div>
+
+                @if (Model.Status.Equals("Cancelled", StringComparison.OrdinalIgnoreCase))
+                {
+                    <div class="alert alert-danger rounded-0 border-0 bg-danger-subtle text-dark tracking-wider text-uppercase small mb-4 py-3" role="alert">
+                        <i class="bi bi-x-circle-fill me-2 text-danger"></i> This order has been cancelled.
+                    </div>
+                }
+                else if (Model.Status.Equals("Pending", StringComparison.OrdinalIgnoreCase) || Model.Status.Equals("Confirmed", StringComparison.OrdinalIgnoreCase))
+                {
+                    <div class="mb-4 d-print-none">
+                        <form asp-controller="Order" asp-action="Cancel" method="post" onsubmit="return confirm('Are you sure you want to cancel this order? This action cannot be undone.');">
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" name="id" value="@Model.Id" />
+                            <button type="submit" class="btn btn-outline-danger rounded-0 px-4 py-2 text-uppercase tracking-wider fw-bold" style="font-size: 0.75rem;">
+                                <i class="bi bi-x-circle me-2"></i> Cancel Order
+                            </button>
+                        </form>
+                    </div>
+                }
+
+                <!-- Timeline status tracker -->
+                <div class="mb-5 border-bottom border-gold-subtle pb-4">
+                    <span class="text-uppercase text-muted small tracking-wider fw-bold d-block mb-4">Shipping Stage</span>
+                    <div class="d-flex justify-content-between align-items-center position-relative px-2">
+                        <!-- Connecting Line -->
+                        <div class="position-absolute bg-gold-subtle" style="height: 3px; top: 12px; left: 10%; right: 10%; z-index: 1;"></div>
+                        
+                        @{
+                            string status = Model.Status.ToLower();
+                            bool isConfirmed = status == "confirmed" || status == "pending" || status == "packed" || status == "shipped" || status == "delivered";
+                            bool isPacked = status == "packed" || status == "shipped" || status == "delivered";
+                            bool isShipped = status == "shipped" || status == "delivered";
+                            bool isDelivered = status == "delivered";
+                        }
+
+                        <div class="text-center position-relative" style="z-index: 2; width: 20%;">
+                            <div class="rounded-circle mx-auto d-flex align-items-center justify-content-center @(isConfirmed ? "bg-gold text-white" : "bg-light text-muted border border-gold-subtle")" style="width: 26px; height: 26px; font-size: 0.75rem;">
+                                @if (isConfirmed) { <i class="bi bi-check"></i> } else { <span>1</span> }
+                            </div>
+                            <span class="small d-block mt-2 @(isConfirmed ? "text-dark fw-semibold" : "text-muted")" style="font-size: 0.68rem;">CONFIRMED</span>
+                        </div>
+                        <div class="text-center position-relative" style="z-index: 2; width: 20%;">
+                            <div class="rounded-circle mx-auto d-flex align-items-center justify-content-center @(isPacked ? "bg-gold text-white" : "bg-light text-muted border border-gold-subtle")" style="width: 26px; height: 26px; font-size: 0.75rem;">
+                                @if (isPacked) { <i class="bi bi-check"></i> } else { <span>2</span> }
+                            </div>
+                            <span class="small d-block mt-2 @(isPacked ? "text-dark fw-semibold" : "text-muted")" style="font-size: 0.68rem;">PACKED</span>
+                        </div>
+                        <div class="text-center position-relative" style="z-index: 2; width: 20%;">
+                            <div class="rounded-circle mx-auto d-flex align-items-center justify-content-center @(isShipped ? "bg-gold text-white" : "bg-light text-muted border border-gold-subtle")" style="width: 26px; height: 26px; font-size: 0.75rem;">
+                                @if (isShipped) { <i class="bi bi-check"></i> } else { <span>3</span> }
+                            </div>
+                            <span class="small d-block mt-2 @(isShipped ? "text-dark fw-semibold" : "text-muted")" style="font-size: 0.68rem;">SHIPPED</span>
+                        </div>
+                        <div class="text-center position-relative" style="z-index: 2; width: 20%;">
+                            <div class="rounded-circle mx-auto d-flex align-items-center justify-content-center @(isDelivered ? "bg-gold text-white" : "bg-light text-muted border border-gold-subtle")" style="width: 26px; height: 26px; font-size: 0.75rem;">
+                                @if (isDelivered) { <i class="bi bi-check"></i> } else { <span>4</span> }
+                            </div>
+                            <span class="small d-block mt-2 @(isDelivered ? "text-dark fw-semibold" : "text-muted")" style="font-size: 0.68rem;">DELIVERED</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Addresses and Transactions -->
+                <div class="row g-4 mb-4">
+                    <div class="col-md-6">
+                        <span class="text-uppercase text-muted small tracking-wide d-block mb-2">Shipping Destination</span>
+                        <p class="text-dark small mb-0" style="line-height: 1.6;">
+                            @Model.ShippingAddress<br />
+                            @Model.City, @Model.PostalCode<br />
+                            @Model.Country
+                        </p>
+                    </div>
+                    <div class="col-md-6 border-start border-gold-subtle">
+                        <span class="text-uppercase text-muted small tracking-wide d-block mb-2">Transaction Details</span>
+                        <p class="text-dark small mb-0" style="line-height: 1.6;">
+                            Payment Method: <strong>@Model.PaymentMethod</strong><br />
+                            Payment Status: <span class="badge @(Model.PaymentStatus == "Paid" ? "bg-success text-white" : "bg-warning text-dark") rounded-0 font-weight-bold" style="font-size: 0.65rem;">@Model.PaymentStatus</span><br />
+                            Shipping Method: <strong>@(string.IsNullOrEmpty(Model.ShippingMethod) ? "Standard Delivery" : Model.ShippingMethod)</strong><br />
+                            Tracking Number: <strong>@(string.IsNullOrEmpty(Model.TrackingNumber) ? "Pending Dispatch" : Model.TrackingNumber)</strong>
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Item details -->
+                <div class="border-top border-gold-subtle pt-4 mb-4">
+                    <span class="text-uppercase text-muted small tracking-wider fw-bold d-block mb-3">Olfactory Cargo</span>
+                    <div class="table-responsive">
+                        <table class="table table-borderless align-middle mb-0">
+                            <tbody>
+                                @foreach (var item in Model.OrderDetails)
+                                {
+                                    <tr class="border-bottom border-light">
+                                        <td class="ps-0 py-3">
+                                            <div class="d-flex align-items-center gap-3">
+                                                <div class="bg-light p-1 border border-gold-subtle" style="width: 50px; height: 50px; display:flex; align-items:center; justify-content:center;">
+                                                    <img src="@item.Product?.ImageUrl" alt="@item.Product?.Name" class="img-fluid" onerror="this.onerror=null; this.src='/images/products/placeholder.jpg';" />
+                                                </div>
+                                                <div>
+                                                    <span class="d-block text-uppercase fw-bold text-dark" style="font-size: 0.8rem; letter-spacing: 0.02rem;">@item.Product?.Name</span>
+                                                    <small class="text-gold tracking-wider text-uppercase" style="font-size: 0.68rem;">@item.SelectedVolume</small>
+                                                </div>
+                                            </div>
+                                        </td>
+                                        <td class="text-center py-3 text-dark fw-semibold" style="font-size: 0.85rem;">× @item.Quantity</td>
+                                        <td class="text-end pe-0 py-3 fw-bold text-dark" style="font-size: 0.85rem;">₹@(item.UnitPrice * item.Quantity)</td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Totals calculations -->
+                <div class="d-flex flex-column align-items-end pt-2">
+                    <div class="w-100 max-width-300" style="max-width: 320px;">
+                        <div class="d-flex justify-content-between mb-2 small text-muted">
+                            <span>Subtotal</span>
+                            <span>₹@Model.SubTotal</span>
+                        </div>
+                        @if (Model.CouponDiscount > 0)
+                        {
+                            <div class="d-flex justify-content-between mb-2 small text-success">
+                                <span>Discount</span>
+                                <span>- ₹@Model.CouponDiscount</span>
+                            </div>
+                        }
+                        <div class="d-flex justify-content-between mb-2 small text-muted">
+                            <span>Shipping</span>
+                            <span>@(Model.ShippingCharge == 0 ? "Complimentary" : "₹" + Model.ShippingCharge)</span>
+                        </div>
+                        <div class="d-flex justify-content-between fs-6 fw-bold border-top border-gold-subtle pt-2 text-dark">
+                            <span>Grand Total</span>
+                            <span class="text-gold">₹@Model.TotalAmount</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

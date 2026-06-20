@@ -1,0 +1,30 @@
+################################
+# .NET Build Output
+################################
+bin/
+obj/
+
+################################
+# Visual Studio Files
+################################
+.vs/
+*.user
+*.suo
+*.cache
+
+################################
+# Log Files
+################################
+*.log
+
+################################
+# Playwright Test Results & Screenshots
+################################
+SeyaraPerfume.Tests/Screenshots/
+TestResults/
+playwright-report/
+
+################################
+# Sensitive Configuration
+################################
+appsettings.Development.json

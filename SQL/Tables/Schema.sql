@@ -1,0 +1,81 @@
+-- SEYARA PERFUME DATABASE SCHEMA --
+-- TARGET: SQL SERVER --
+
+-- 1. Create Categories Table
+CREATE TABLE Categories (
+    Id INT IDENTITY(1,1) PRIMARY KEY,
+    Name NVARCHAR(100) NOT NULL,
+    Description NVARCHAR(500) NULL,
+    ImageUrl NVARCHAR(255) NULL
+);
+
+-- 2. Create Products Table
+CREATE TABLE Products (
+    Id INT IDENTITY(1,1) PRIMARY KEY,
+    Name NVARCHAR(150) NOT NULL,
+    Description NVARCHAR(MAX) NULL,
+    Price DECIMAL(18, 2) NOT NULL,
+    ImageUrl NVARCHAR(255) NULL,
+    CategoryId INT NOT NULL,
+    Volume NVARCHAR(50) NOT NULL DEFAULT '100ml',
+    NotesTop NVARCHAR(200) NULL,
+    NotesHeart NVARCHAR(200) NULL,
+    NotesBase NVARCHAR(200) NULL,
+    LongevityRating FLOAT DEFAULT 5.0,
+    SillageRating FLOAT DEFAULT 5.0,
+    StockQuantity INT NOT NULL DEFAULT 0,
+    IsFeatured BIT NOT NULL DEFAULT 0,
+    CreatedAt DATETIME NOT NULL DEFAULT GETDATE(),
+    CONSTRAINT FK_Products_Categories FOREIGN KEY (CategoryId) REFERENCES Categories(Id) ON DELETE CASCADE
+);
+
+-- 3. Create Users Table
+CREATE TABLE Users (
+    Id INT IDENTITY(1,1) PRIMARY KEY,
+    Email NVARCHAR(150) NOT NULL UNIQUE,
+    PasswordHash NVARCHAR(255) NOT NULL,
+    FirstName NVARCHAR(100) NOT NULL,
+    LastName NVARCHAR(100) NOT NULL,
+    Phone NVARCHAR(20) NULL,
+    Role NVARCHAR(50) NOT NULL DEFAULT 'Customer',
+    CreatedAt DATETIME NOT NULL DEFAULT GETDATE()
+);
+
+-- 4. Create CartItems Table
+CREATE TABLE CartItems (
+    Id INT IDENTITY(1,1) PRIMARY KEY,
+    UserId INT NOT NULL,
+    ProductId INT NOT NULL,
+    Quantity INT NOT NULL DEFAULT 1,
+    SelectedVolume NVARCHAR(50) NOT NULL,
+    AddedAt DATETIME NOT NULL DEFAULT GETDATE(),
+    CONSTRAINT FK_CartItems_Users FOREIGN KEY (UserId) REFERENCES Users(Id) ON DELETE CASCADE,
+    CONSTRAINT FK_CartItems_Products FOREIGN KEY (ProductId) REFERENCES Products(Id) ON DELETE CASCADE
+);
+
+-- 5. Create Orders Table
+CREATE TABLE Orders (
+    Id INT IDENTITY(1,1) PRIMARY KEY,
+    UserId INT NOT NULL,
+    OrderNumber NVARCHAR(100) NOT NULL UNIQUE,
+    OrderDate DATETIME NOT NULL DEFAULT GETDATE(),
+    TotalAmount DECIMAL(18,2) NOT NULL,
+    Status NVARCHAR(50) NOT NULL DEFAULT 'Pending',
+    ShippingAddress NVARCHAR(255) NOT NULL,
+    City NVARCHAR(100) NOT NULL,
+    PostalCode NVARCHAR(20) NOT NULL,
+    Country NVARCHAR(100) NOT NULL DEFAULT 'India',
+    CONSTRAINT FK_Orders_Users FOREIGN KEY (UserId) REFERENCES Users(Id) ON DELETE CASCADE
+);
+
+-- 6. Create OrderDetails Table
+CREATE TABLE OrderDetails (
+    Id INT IDENTITY(1,1) PRIMARY KEY,
+    OrderId INT NOT NULL,
+    ProductId INT NOT NULL,
+    Quantity INT NOT NULL,
+    UnitPrice DECIMAL(18,2) NOT NULL,
+    SelectedVolume NVARCHAR(50) NOT NULL,
+    CONSTRAINT FK_OrderDetails_Orders FOREIGN KEY (OrderId) REFERENCES Orders(Id) ON DELETE CASCADE,
+    CONSTRAINT FK_OrderDetails_Products FOREIGN KEY (ProductId) REFERENCES Products(Id) ON DELETE CASCADE
+);

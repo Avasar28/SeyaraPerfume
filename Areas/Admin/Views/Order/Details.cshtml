@@ -1,0 +1,231 @@
+@model SeyaraPerfume.Models.Order
+@{
+    Layout = "~/Areas/Admin/Views/Shared/_AdminLayout.cshtml";
+    ViewData["Title"] = $"Invoice Details: {Model.OrderNumber}";
+}
+
+<!-- Alert Notification banners -->
+@if (TempData["OrderSuccess"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show rounded-0 border-0 bg-success text-white py-3 mb-4 d-print-none" role="alert">
+        <i class="bi bi-check-circle-fill me-2"></i> @TempData["OrderSuccess"]
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+}
+@if (TempData["OrderError"] != null)
+{
+    <div class="alert alert-danger alert-dismissible fade show rounded-0 border-0 bg-danger text-white py-3 mb-4 d-print-none" role="alert">
+        <i class="bi bi-exclamation-triangle-fill me-2"></i> @TempData["OrderError"]
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+}
+
+<div class="d-flex align-items-center justify-content-between mb-4 d-print-none text-dark">
+    <a asp-area="Admin" asp-controller="Order" asp-action="Index" class="btn btn-outline-dark btn-sm rounded-0"><i class="bi bi-arrow-left"></i> Back to Orders</a>
+    <button onclick="window.print();" class="btn btn-dark rounded-0"><i class="bi bi-printer"></i> Print Invoice</button>
+</div>
+
+<div class="row g-4 text-dark">
+    <!-- Invoice Content -->
+    <div class="col-lg-8">
+        <div class="card border-0 rounded-0 shadow-sm bg-white p-4" id="printableInvoice">
+            <!-- Brand & Invoice Header -->
+            <div class="d-flex justify-content-between border-bottom pb-4 mb-4 flex-wrap gap-3">
+                <div>
+                    <h2 class="text-uppercase tracking-widest text-gold fw-bold mb-0">SEYARA</h2>
+                    <p class="text-muted text-uppercase small mb-0" style="letter-spacing: 2px;">Luxury Perfumes</p>
+                </div>
+                <div class="text-md-end">
+                    <h5 class="text-uppercase fw-bold mb-1">INVOICE</h5>
+                    <div class="text-muted small">Order: <span class="fw-semibold text-dark">@Model.OrderNumber</span></div>
+                    <div class="text-muted small">Date: @Model.OrderDate.ToString("dd MMM yyyy HH:mm")</div>
+                </div>
+            </div>
+
+            <div class="row mb-4">
+                <!-- Customer Details -->
+                <div class="col-sm-6 mb-3">
+                    <h6 class="text-uppercase text-muted small tracking-wider mb-2">Customer Profile</h6>
+                    <div class="fw-bold">@(Model.User != null ? $"{Model.User.FirstName} {Model.User.LastName}" : "Guest Customer")</div>
+                    <div class="text-muted small">Email: @(Model.User?.Email ?? "N/A")</div>
+                    <div class="text-muted small">Phone: @(Model.User?.Phone ?? "N/A")</div>
+                </div>
+                <!-- Shipping Address -->
+                <div class="col-sm-6 mb-3 text-sm-end">
+                    <h6 class="text-uppercase text-muted small tracking-wider mb-2">Shipping Destination</h6>
+                    <div class="text-dark">@Model.ShippingAddress</div>
+                    <div class="text-dark">@Model.City, @Model.PostalCode</div>
+                    <div class="text-dark">@Model.Country</div>
+                </div>
+            </div>
+
+            <!-- Ordered Items Table -->
+            <div class="table-responsive mb-4">
+                <table class="table align-middle">
+                    <thead class="table-light text-uppercase" style="font-size: 0.75rem; letter-spacing: 0.5px;">
+                        <tr>
+                            <th>Product Details</th>
+                            <th class="text-center" style="width: 100px;">Size</th>
+                            <th class="text-center" style="width: 80px;">Qty</th>
+                            <th class="text-end" style="width: 120px;">Unit Price</th>
+                            <th class="text-end" style="width: 120px;">Total</th>
+                        </tr>
+                    </thead>
+                    <tbody style="font-size: 0.85rem;">
+                        @foreach (var detail in Model.OrderDetails)
+                        {
+                            <tr>
+                                <td>
+                                    <div class="d-flex align-items-center gap-3">
+                                        <img src="@(string.IsNullOrEmpty(detail.Product?.ImageUrl) ? "/images/products/placeholder.jpg" : detail.Product.ImageUrl)" alt="@(detail.Product?.Name)" class="img-thumbnail rounded-0 border-0 bg-light p-0 d-print-none" style="width: 40px; height: 40px; object-fit: cover;" />
+                                        <div>
+                                            <div class="fw-semibold text-dark">@(detail.Product?.Name ?? "Deleted Perfume Item")</div>
+                                            @if (!string.IsNullOrEmpty(detail.Product?.InspiredBy))
+                                            {
+                                                <small class="text-muted">Inspired by: @detail.Product.InspiredBy</small>
+                                            }
+                                        </div>
+                                    </div>
+                                </td>
+                                <td class="text-center">@detail.SelectedVolume</td>
+                                <td class="text-center">@detail.Quantity</td>
+                                <td class="text-end">₹@detail.UnitPrice.ToString("N2")</td>
+                                <td class="text-end fw-semibold">₹@((detail.UnitPrice * detail.Quantity).ToString("N2"))</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Pricing Summary Rows -->
+            <div class="row justify-content-end">
+                <div class="col-md-5">
+                    <table class="table table-sm table-borderless text-dark" style="font-size: 0.85rem;">
+                        <tr>
+                            <td class="text-muted">Subtotal:</td>
+                            <td class="text-end fw-semibold">₹@Model.SubTotal.ToString("N2")</td>
+                        </tr>
+                        @if (Model.CouponDiscount > 0)
+                        {
+                            <tr>
+                                <td class="text-muted">Coupon Discount:</td>
+                                <td class="text-end text-success fw-semibold">-₹@Model.CouponDiscount.ToString("N2")</td>
+                            </tr>
+                        }
+                        <tr>
+                            <td class="text-muted">Shipping Charges:</td>
+                            <td class="text-end fw-semibold">₹@Model.ShippingCharge.ToString("N2")</td>
+                        </tr>
+                        <tr class="border-top">
+                            <td class="fw-bold fs-6 pt-2">Grand Total:</td>
+                            <td class="text-end fw-bold fs-6 text-gold pt-2">₹@Model.TotalAmount.ToString("N2")</td>
+                        </tr>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Invoice Footer Message -->
+            <div class="border-top pt-4 mt-4 text-center text-muted small">
+                <p class="mb-1 fw-semibold">Thank you for shopping at SEYARA.</p>
+                <p class="mb-0">This is an administratively generated invoice receipt. For queries, contact support@seyara.com.</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Administrative Workflow Settings Sidebar -->
+    <div class="col-lg-4 d-print-none">
+        <!-- Status Information Cards -->
+        <div class="card border-0 rounded-0 shadow-sm bg-white mb-4">
+            <div class="card-header bg-white border-bottom py-3">
+                <h6 class="mb-0 fw-bold text-uppercase tracking-wider"><i class="bi bi-clock-history text-gold me-2"></i> Current Status</h6>
+            </div>
+            <div class="card-body">
+                <div class="mb-3">
+                    <label class="text-muted small text-uppercase d-block mb-1">Order Status</label>
+                    @{
+                        string badgeClass = Model.Status.ToLower() switch
+                        {
+                            "pending" => "bg-warning text-dark",
+                            "confirmed" => "bg-info text-white",
+                            "packed" => "bg-primary text-white",
+                            "shipped" => "bg-secondary text-white",
+                            "delivered" => "bg-success text-white",
+                            "cancelled" => "bg-danger text-white",
+                            _ => "bg-light text-dark"
+                        };
+                    }
+                    <span class="badge @badgeClass rounded-0 text-uppercase py-2 px-3 fw-bold w-100 fs-7">@Model.Status</span>
+                </div>
+
+                <div class="mb-0">
+                    <label class="text-muted small text-uppercase d-block mb-1">Payment Status</label>
+                    @{
+                        string pBadgeClass = Model.PaymentStatus.ToLower() switch
+                        {
+                            "paid" => "bg-success text-white",
+                            "failed" => "bg-danger text-white",
+                            "pending" => "bg-warning text-dark",
+                            _ => "bg-light text-dark"
+                        };
+                    }
+                    <span class="badge @pBadgeClass rounded-0 text-uppercase py-2 px-3 fw-bold w-100 fs-7">@Model.PaymentStatus (@Model.PaymentMethod)</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Update Workflow Forms -->
+        <div class="card border-0 rounded-0 shadow-sm bg-white mb-4">
+            <div class="card-header bg-white border-bottom py-3">
+                <h6 class="mb-0 fw-bold text-uppercase tracking-wider"><i class="bi bi-pencil-square text-gold me-2"></i> Update Order Status</h6>
+            </div>
+            <div class="card-body">
+                @if (Model.Status.Equals("Cancelled", StringComparison.OrdinalIgnoreCase))
+                {
+                    <div class="alert alert-danger rounded-0 border-0 bg-danger-subtle text-dark tracking-wider text-uppercase small text-center fw-bold py-3 mb-0" role="alert">
+                        <i class="bi bi-x-circle-fill me-2 text-danger"></i> Reopening Cancelled Orders is Prevented
+                    </div>
+                }
+                else
+                {
+                    <form asp-area="Admin" asp-controller="Order" asp-action="UpdateStatus" method="post">
+                        <input type="hidden" name="id" value="@Model.Id" />
+                        <div class="mb-3">
+                            <select name="status" class="form-select rounded-0" required>
+                                <option value="Pending" selected="@(Model.Status == "Pending")">Pending</option>
+                                <option value="Confirmed" selected="@(Model.Status == "Confirmed")">Confirmed</option>
+                                <option value="Packed" selected="@(Model.Status == "Packed")">Packed</option>
+                                <option value="Shipped" selected="@(Model.Status == "Shipped")">Shipped</option>
+                                <option value="Delivered" selected="@(Model.Status == "Delivered")">Delivered</option>
+                                <option value="Cancelled" selected="@(Model.Status == "Cancelled")">Cancelled</option>
+                            </select>
+                        </div>
+                        <button type="submit" class="btn btn-dark w-100 rounded-0 text-uppercase fw-semibold" style="font-size: 0.8rem;">
+                            Apply Status Change
+                        </button>
+                    </form>
+                }
+            </div>
+        </div>
+
+        <div class="card border-0 rounded-0 shadow-sm bg-white">
+            <div class="card-header bg-white border-bottom py-3">
+                <h6 class="mb-0 fw-bold text-uppercase tracking-wider"><i class="bi bi-wallet2 text-gold me-2"></i> Update Payment Status</h6>
+            </div>
+            <div class="card-body">
+                <form asp-area="Admin" asp-controller="Order" asp-action="UpdatePaymentStatus" method="post">
+                    <input type="hidden" name="id" value="@Model.Id" />
+                    <div class="mb-3">
+                        <select name="paymentStatus" class="form-select rounded-0" required>
+                            <option value="Pending" selected="@(Model.PaymentStatus == "Pending")">Pending</option>
+                            <option value="Paid" selected="@(Model.PaymentStatus == "Paid")">Paid</option>
+                            <option value="Failed" selected="@(Model.PaymentStatus == "Failed")">Failed</option>
+                        </select>
+                    </div>
+                    <button type="submit" class="btn btn-gold w-100 rounded-0 text-uppercase fw-semibold text-dark" style="font-size: 0.8rem;">
+                        Apply Payment Change
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>

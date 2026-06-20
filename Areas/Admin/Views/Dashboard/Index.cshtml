@@ -1,0 +1,262 @@
+@using SeyaraPerfume.Models
+@{
+    Layout = "~/Areas/Admin/Views/Shared/_AdminLayout.cshtml";
+    ViewData["Title"] = "Dashboard Overview";
+    var recentOrders = ViewBag.RecentOrders as IEnumerable<Order> ?? new List<Order>();
+    var lowStockProducts = ViewBag.LowStockProducts as IEnumerable<Product> ?? new List<Product>();
+}
+
+<!-- Stat Cards Row -->
+<div class="row g-4 mb-4">
+    <!-- Stat Card: Revenue -->
+    <div class="col-xl-3 col-sm-6">
+        <div class="card border-0 rounded-0 shadow-sm bg-dark text-white card-glow">
+            <div class="card-body py-4">
+                <div class="d-flex align-items-center justify-content-between">
+                    <div>
+                        <h6 class="text-uppercase text-gold-dim small tracking-wider mb-2 fw-semibold" style="font-size: 0.75rem; letter-spacing: 1px;">Total Revenue</h6>
+                        <h3 class="mb-0 fw-bold font-montserrat text-gold">₹@ViewBag.TotalRevenue.ToString("N2")</h3>
+                    </div>
+                    <div class="border border-gold p-3 bg-dark-matte text-gold" style="border-width: 1px !important;">
+                        <i class="bi bi-currency-rupee fs-4"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Stat Card: Orders -->
+    <div class="col-xl-3 col-sm-6">
+        <div class="card border-0 rounded-0 shadow-sm bg-white border-left-gold">
+            <div class="card-body py-4">
+                <div class="d-flex align-items-center justify-content-between">
+                    <div>
+                        <h6 class="text-uppercase text-muted small tracking-wider mb-2" style="font-size: 0.75rem; letter-spacing: 1px;">Total Orders</h6>
+                        <h3 class="mb-0 fw-bold text-dark">@ViewBag.OrderCount</h3>
+                        <small class="text-muted d-block mt-1">
+                            <span class="badge bg-gold-dim text-dark rounded-0 fw-semibold">@ViewBag.PendingOrdersCount Pending/Confirmed</span>
+                        </small>
+                    </div>
+                    <div class="bg-charcoal text-white p-3">
+                        <i class="bi bi-cart3 fs-4"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Stat Card: Products -->
+    <div class="col-xl-3 col-sm-6">
+        <div class="card border-0 rounded-0 shadow-sm bg-white border-left-gold">
+            <div class="card-body py-4">
+                <div class="d-flex align-items-center justify-content-between">
+                    <div>
+                        <h6 class="text-uppercase text-muted small tracking-wider mb-2" style="font-size: 0.75rem; letter-spacing: 1px;">Total Products</h6>
+                        <h3 class="mb-0 fw-bold text-dark">@ViewBag.ProductCount</h3>
+                        <small class="text-muted d-block mt-1">
+                            @if (ViewBag.LowStockCount > 0)
+                            {
+                                <span class="badge bg-danger rounded-0 text-white fw-normal">@ViewBag.LowStockCount Low Stock</span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-success rounded-0 text-white fw-normal">All In Stock</span>
+                            }
+                        </small>
+                    </div>
+                    <div class="bg-charcoal text-white p-3">
+                        <i class="bi bi-box-seam fs-4"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Stat Card: Customers -->
+    <div class="col-xl-3 col-sm-6">
+        <div class="card border-0 rounded-0 shadow-sm bg-white border-left-gold">
+            <div class="card-body py-4">
+                <div class="d-flex align-items-center justify-content-between">
+                    <div>
+                        <h6 class="text-uppercase text-muted small tracking-wider mb-2" style="font-size: 0.75rem; letter-spacing: 1px;">Customers</h6>
+                        <h3 class="mb-0 fw-bold text-dark">@ViewBag.CustomerCount</h3>
+                        <small class="text-muted d-block mt-1">Registered users</small>
+                    </div>
+                    <div class="bg-charcoal text-white p-3">
+                        <i class="bi bi-people fs-4"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Main Widgets Section -->
+<div class="row g-4">
+    <!-- Recent Orders Table -->
+    <div class="col-lg-8">
+        <div class="card border-0 rounded-0 shadow-sm bg-white">
+            <div class="card-header bg-white border-bottom py-3 d-flex align-items-center justify-content-between">
+                <h5 class="mb-0 fw-bold text-uppercase tracking-wider text-dark" style="font-size: 0.9rem;">Recent Orders</h5>
+
+                <a asp-area="Admin"
+                   asp-controller="Order"
+                   asp-action="Index"
+                   class="btn btn-outline-dark btn-sm rounded-0 text-uppercase fw-semibold"
+                   style="font-size: 0.75rem;">
+                    View All
+                </a>
+            </div>
+
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0 text-dark">
+                        <thead class="table-light text-uppercase text-muted" style="font-size: 0.7rem; letter-spacing: 1px;">
+                            <tr>
+                                <th class="ps-4 py-3">Order Number</th>
+                                <th class="py-3">Date</th>
+                                <th class="py-3">Amount</th>
+                                <th class="py-3">Status</th>
+                                <th class="py-3">Payment</th>
+                                <th class="text-end pe-4 py-3">Actions</th>
+                            </tr>
+                        </thead>
+
+                        <tbody style="font-size: 0.85rem;">
+                            @if (!recentOrders.Any())
+                            {
+                                <tr>
+                                    <td colspan="6" class="text-center py-4 text-muted">No recent orders found.</td>
+                                </tr>
+                            }
+                            else
+                            {
+                                foreach (var order in recentOrders)
+                                {
+                                    <tr>
+                                        <td class="ps-4 fw-semibold">@order.OrderNumber</td>
+                                        <td>@order.OrderDate.ToString("dd MMM yyyy HH:mm")</td>
+                                        <td class="fw-semibold text-dark">₹@order.TotalAmount.ToString("N2")</td>
+                                        <td>
+                                            @{
+                                                string badgeClass = order.Status.ToLower() switch
+                                                {
+                                                    "pending" => "bg-warning text-dark",
+                                                    "confirmed" => "bg-info text-white",
+                                                    "packed" => "bg-primary text-white",
+                                                    "shipped" => "bg-secondary text-white",
+                                                    "delivered" => "bg-success text-white",
+                                                    "cancelled" => "bg-danger text-white",
+                                                    _ => "bg-light text-dark"
+                                                };
+                                            }
+                                            <span class="badge @badgeClass rounded-0 text-uppercase py-1 px-2 fw-semibold" style="font-size: 0.65rem;">@order.Status</span>
+                                        </td>
+                                        <td>
+                                            @{
+                                                string pBadgeClass = order.PaymentStatus.ToLower() switch
+                                                {
+                                                    "paid" => "bg-success text-white",
+                                                    "failed" => "bg-danger text-white",
+                                                    "pending" => "bg-warning text-dark",
+                                                    _ => "bg-light text-dark"
+                                                };
+                                            }
+                                            <span class="badge @pBadgeClass rounded-0 text-uppercase py-1 px-2 fw-semibold" style="font-size: 0.65rem;">@order.PaymentStatus</span>
+                                        </td>
+                                        <td class="text-end pe-4">
+                                            <a asp-area="Admin"
+                                               asp-controller="Order"
+                                               asp-action="Details"
+                                               asp-route-id="@order.Id"
+                                               class="btn btn-dark btn-sm rounded-0 py-1 px-2"
+                                               style="font-size: 0.75rem;">
+                                                <i class="bi bi-eye"></i> Details
+                                            </a>
+                                        </td>
+                                    </tr>
+                                }
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Low Stock Alert Widget -->
+    <div class="col-lg-4">
+        <div class="card border-0 rounded-0 shadow-sm bg-white mb-4">
+            <div class="card-header bg-white border-bottom py-3">
+                <h5 class="mb-0 fw-bold text-uppercase tracking-wider text-dark" style="font-size: 0.9rem;">Low Stock Alerts</h5>
+            </div>
+
+            <div class="card-body p-0">
+                <div class="list-group list-group-flush">
+                    @if (!lowStockProducts.Any())
+                    {
+                        <div class="p-4 text-center text-muted" style="font-size: 0.85rem;">
+                            <i class="bi bi-check-circle-fill text-success fs-3 d-block mb-2"></i>
+                            All products are sufficiently stocked.
+                        </div>
+                    }
+                    else
+                    {
+                        foreach (var product in lowStockProducts)
+                        {
+                            <div class="list-group-item d-flex align-items-center gap-3 py-3 border-0 border-bottom">
+                                <img src="@(string.IsNullOrEmpty(product.ImageUrl) ? "/images/products/placeholder.jpg" : product.ImageUrl)"
+                                     alt="@product.Name"
+                                     class="img-thumbnail rounded-0 border-0 bg-light p-0"
+                                     style="width: 48px; height: 48px; object-fit: cover;" />
+
+                                <div class="flex-grow-1 min-width-0">
+                                    <h6 class="mb-1 text-truncate text-dark fw-semibold" style="font-size: 0.85rem;">@product.Name</h6>
+                                    <span class="text-muted d-block" style="font-size: 0.75rem;">Category: @(product.Category?.Name ?? "Unassigned")</span>
+                                </div>
+
+                                <div class="text-end">
+                                    <span class="badge bg-danger rounded-0 text-white py-1 px-2" style="font-size: 0.7rem;">@product.StockQuantity left</span>
+
+                                    <a asp-area="Admin"
+                                       asp-controller="Product"
+                                       asp-action="Edit"
+                                       asp-route-id="@product.Id"
+                                       class="d-block text-gold text-decoration-none mt-1"
+                                       style="font-size: 0.75rem;">
+                                        Refill
+                                    </a>
+                                </div>
+                            </div>
+                        }
+                    }
+                </div>
+            </div>
+        </div>
+
+        <!-- Quick Links Card -->
+        <div class="card border-0 rounded-0 shadow-sm bg-dark text-white border-top border-gold" style="border-top-width: 2px !important;">
+            <div class="card-body py-4">
+                <h6 class="text-uppercase text-gold tracking-widest fw-bold mb-3" style="font-size: 0.8rem;">Quick Actions</h6>
+
+                <div class="d-grid gap-2">
+                    <a asp-area="Admin"
+                       asp-controller="Product"
+                       asp-action="Create"
+                       class="btn btn-outline-gold rounded-0 text-uppercase fw-semibold py-2"
+                       style="font-size: 0.75rem;">
+                        <i class="bi bi-plus-lg"></i> Add New Product
+                    </a>
+
+                    <a asp-area="Admin"
+                       asp-controller="Support"
+                       asp-action="Index"
+                       class="btn btn-outline-light rounded-0 text-uppercase fw-semibold py-2"
+                       style="font-size: 0.75rem;">
+                        <i class="bi bi-ticket-perforated"></i> Configure Coupons
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

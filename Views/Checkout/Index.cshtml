@@ -1,0 +1,317 @@
+@model CheckoutViewModel
+@{
+    ViewData["Title"] = "Checkout";
+}
+
+<div class="container py-5">
+    <div class="text-center mb-5">
+        <small class="text-uppercase tracking-widest text-gold d-block mb-1">Secure Checkout</small>
+        <h1 class="text-uppercase tracking-widest fw-bold">Checkout</h1>
+        <div class="gold-divider mx-auto my-3"></div>
+    </div>
+
+    @if (TempData["CheckoutError"] != null)
+    {
+        <div class="alert alert-danger rounded-0 border-0 bg-danger-subtle text-dark tracking-wider text-uppercase small mb-4 py-3" role="alert">
+            <i class="bi bi-exclamation-triangle-fill me-2 text-danger"></i>@TempData["CheckoutError"]
+        </div>
+    }
+
+    @if (Model.CartItems != null && Model.CartItems.Any())
+    {
+        <form asp-controller="Checkout" asp-action="PlaceOrder" method="post" id="checkoutForm">
+            @Html.AntiForgeryToken()
+            <input type="hidden" asp-for="SubTotal" />
+            <input type="hidden" asp-for="CouponDiscount" />
+            <input type="hidden" asp-for="ShippingCharge" />
+            <input type="hidden" asp-for="TotalAmount" />
+            <input type="hidden" asp-for="CouponCode" />
+
+            <div class="row g-5">
+                <!-- Forms Column (Left) -->
+                <div class="col-lg-7">
+                    <!-- Billing validation summary -->
+                    <div asp-validation-summary="All" class="text-danger small mb-3"></div>
+
+                    <!-- Contact Details -->
+                    <div class="mb-5 border-bottom border-gold-subtle pb-4">
+                        <h5 class="text-uppercase tracking-wider fw-bold text-dark mb-4">1. Contact Information</h5>
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label asp-for="Email" class="form-label small text-muted text-uppercase tracking-wide">Email Address</label>
+                                <input asp-for="Email" class="form-control rounded-0 bg-white" placeholder="you@example.com" required />
+                                <span asp-validation-for="Email" class="text-danger small"></span>
+                            </div>
+                            <div class="col-md-6">
+                                <label asp-for="Phone" class="form-label small text-muted text-uppercase tracking-wide">Contact Phone</label>
+                                <input asp-for="Phone" class="form-control rounded-0 bg-white" placeholder="+91 XXXXX XXXXX" required />
+                                <span asp-validation-for="Phone" class="text-danger small"></span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Shipping Address -->
+                    <div class="mb-5 border-bottom border-gold-subtle pb-4">
+                        <h5 class="text-uppercase tracking-wider fw-bold text-dark mb-4">2. Shipping Address</h5>
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label asp-for="ShippingAddress.FirstName" class="form-label small text-muted text-uppercase tracking-wide">First Name</label>
+                                <input asp-for="ShippingAddress.FirstName" class="form-control rounded-0 bg-white" required />
+                                <span asp-validation-for="ShippingAddress.FirstName" class="text-danger small"></span>
+                            </div>
+                            <div class="col-md-6">
+                                <label asp-for="ShippingAddress.LastName" class="form-label small text-muted text-uppercase tracking-wide">Last Name</label>
+                                <input asp-for="ShippingAddress.LastName" class="form-control rounded-0 bg-white" required />
+                                <span asp-validation-for="ShippingAddress.LastName" class="text-danger small"></span>
+                            </div>
+                            <div class="col-12">
+                                <label asp-for="ShippingAddress.AddressLine1" class="form-label small text-muted text-uppercase tracking-wide">Address Line 1</label>
+                                <input asp-for="ShippingAddress.AddressLine1" class="form-control rounded-0 bg-white" placeholder="Street Address, P.O. Box, Company" required />
+                                <span asp-validation-for="ShippingAddress.AddressLine1" class="text-danger small"></span>
+                            </div>
+                            <div class="col-12">
+                                <label asp-for="ShippingAddress.AddressLine2" class="form-label small text-muted text-uppercase tracking-wide">Address Line 2 (Optional)</label>
+                                <input asp-for="ShippingAddress.AddressLine2" class="form-control rounded-0 bg-white" placeholder="Apartment, suite, unit, building, floor" />
+                            </div>
+                            <div class="col-md-6">
+                                <label asp-for="ShippingAddress.City" class="form-label small text-muted text-uppercase tracking-wide">City</label>
+                                <input asp-for="ShippingAddress.City" class="form-control rounded-0 bg-white" required />
+                                <span asp-validation-for="ShippingAddress.City" class="text-danger small"></span>
+                            </div>
+                            <div class="col-md-3">
+                                <label asp-for="ShippingAddress.State" class="form-label small text-muted text-uppercase tracking-wide">State</label>
+                                <input asp-for="ShippingAddress.State" class="form-control rounded-0 bg-white" required />
+                                <span asp-validation-for="ShippingAddress.State" class="text-danger small"></span>
+                            </div>
+                            <div class="col-md-3">
+                                <label asp-for="ShippingAddress.PostalCode" class="form-label small text-muted text-uppercase tracking-wide">Postal Code</label>
+                                <input asp-for="ShippingAddress.PostalCode" class="form-control rounded-0 bg-white" required />
+                                <span asp-validation-for="ShippingAddress.PostalCode" class="text-danger small"></span>
+                            </div>
+                            <div class="col-md-6">
+                                <label asp-for="ShippingAddress.Country" class="form-label small text-muted text-uppercase tracking-wide">Country</label>
+                                <select asp-for="ShippingAddress.Country" class="form-select rounded-0 bg-white" style="padding: 0.6rem 0.9rem;" required>
+                                    <option value="India">India</option>
+                                    <option value="United Arab Emirates">United Arab Emirates</option>
+                                    <option value="Saudi Arabia">Saudi Arabia</option>
+                                    <option value="United States">United States</option>
+                                    <option value="United Kingdom">United Kingdom</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6">
+                                <label asp-for="ShippingAddress.Phone" class="form-label small text-muted text-uppercase tracking-wide">Delivery Phone</label>
+                                <input asp-for="ShippingAddress.Phone" class="form-control rounded-0 bg-white" required />
+                                <span asp-validation-for="ShippingAddress.Phone" class="text-danger small"></span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Billing Address same-as check -->
+                    <div class="mb-5 border-bottom border-gold-subtle pb-4">
+                        <div class="form-check mb-3">
+                            <input asp-for="SameAsShipping" class="form-check-input rounded-0" type="checkbox" checked id="SameAsShipping" />
+                            <label class="form-check-label small text-uppercase tracking-wider fw-semibold text-dark" for="SameAsShipping">
+                                Billing Address is same as Shipping Address
+                            </label>
+                        </div>
+
+                        <!-- Billing Address Fields Container -->
+                        <div id="billing-address-fields" style="display: none;">
+                            <h5 class="text-uppercase tracking-wider fw-bold text-dark mb-4 mt-4">2b. Billing Address</h5>
+                            <div class="row g-3">
+                                <div class="col-md-6">
+                                    <label asp-for="BillingAddress.FirstName" class="form-label small text-muted text-uppercase tracking-wide">First Name</label>
+                                    <input asp-for="BillingAddress.FirstName" class="form-control rounded-0 bg-white" />
+                                </div>
+                                <div class="col-md-6">
+                                    <label asp-for="BillingAddress.LastName" class="form-label small text-muted text-uppercase tracking-wide">Last Name</label>
+                                    <input asp-for="BillingAddress.LastName" class="form-control rounded-0 bg-white" />
+                                </div>
+                                <div class="col-12">
+                                    <label asp-for="BillingAddress.AddressLine1" class="form-label small text-muted text-uppercase tracking-wide">Address Line 1</label>
+                                    <input asp-for="BillingAddress.AddressLine1" class="form-control rounded-0 bg-white" />
+                                </div>
+                                <div class="col-md-6">
+                                    <label asp-for="BillingAddress.City" class="form-label small text-muted text-uppercase tracking-wide">City</label>
+                                    <input asp-for="BillingAddress.City" class="form-control rounded-0 bg-white" />
+                                </div>
+                                <div class="col-md-3">
+                                    <label asp-for="BillingAddress.State" class="form-label small text-muted text-uppercase tracking-wide">State</label>
+                                    <input asp-for="BillingAddress.State" class="form-control rounded-0 bg-white" />
+                                </div>
+                                <div class="col-md-3">
+                                    <label asp-for="BillingAddress.PostalCode" class="form-label small text-muted text-uppercase tracking-wide">Postal Code</label>
+                                    <input asp-for="BillingAddress.PostalCode" class="form-control rounded-0 bg-white" />
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Payment Method -->
+                    <div class="mb-4">
+                        <h5 class="text-uppercase tracking-wider fw-bold text-dark mb-4">3. Payment Method</h5>
+                        <div class="d-flex flex-column gap-3">
+                            <!-- COD Option -->
+                            <div class="border border-gold-subtle p-3 bg-white d-flex align-items-center justify-content-between">
+                                <div class="form-check m-0">
+                                    <input class="form-check-input rounded-0" type="radio" asp-for="PaymentMethod" value="COD" id="payCOD" checked />
+                                    <label class="form-check-label fw-bold text-uppercase small text-dark tracking-wider" for="payCOD">
+                                        Cash On Delivery (COD)
+                                    </label>
+                                </div>
+                                <i class="bi bi-wallet2 text-gold fs-4"></i>
+                            </div>
+
+                            <!-- Razorpay Option -->
+                            <div class="border border-gold-subtle p-3 bg-white d-flex align-items-center justify-content-between">
+                                <div class="form-check m-0">
+                                    <input class="form-check-input rounded-0" type="radio" asp-for="PaymentMethod" value="Razorpay" id="payRazorpay" />
+                                    <label class="form-check-label fw-bold text-uppercase small text-dark tracking-wider" for="payRazorpay">
+                                        Razorpay (Cards, UPI, Netbanking)
+                                    </label>
+                                </div>
+                                <img src="https://razorpay.com/assets/razorpay-glyph.svg" alt="Razorpay Logo" style="width: 24px; height: auto;" />
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Summary Column (Right) -->
+                <div class="col-lg-5">
+                    <div class="card bg-white border border-gold-subtle rounded-0 p-4 shadow-sm position-sticky" style="top: 100px;">
+                        <h5 class="text-uppercase tracking-wider fw-bold mb-4 border-bottom border-gold-subtle pb-3">Order Summary</h5>
+                        
+                        <!-- Items breakdown list -->
+                        <div class="mb-4 border-bottom border-gold-subtle pb-3" style="max-height: 250px; overflow-y: auto;">
+                            @foreach (var item in Model.CartItems)
+                            {
+                                <div class="d-flex align-items-center justify-content-between mb-3">
+                                    <div class="d-flex align-items-center gap-3">
+                                        <div class="bg-light p-1 border border-gold-subtle" style="width: 50px; height: 50px; display:flex; align-items:center; justify-content:center;">
+                                            <img src="@item.Product?.ImageUrl" alt="@item.Product?.Name" class="img-fluid" onerror="this.onerror=null; this.src='/images/products/placeholder.jpg';" />
+                                        </div>
+                                        <div>
+                                            <span class="d-block text-uppercase fw-bold text-dark" style="font-size: 0.75rem; letter-spacing: 0.02rem;">@item.Product?.Name</span>
+                                            <small class="text-muted small">@item.SelectedVolume × @item.Quantity</small>
+                                        </div>
+                                    </div>
+                                    <span class="fw-semibold text-dark small">₹@((item.Product?.Price ?? 999.00m) * item.Quantity)</span>
+                                </div>
+                            }
+                        </div>
+
+                        <!-- Calculations -->
+                        <div class="d-flex justify-content-between mb-3 small">
+                            <span class="text-muted text-uppercase tracking-wider">Subtotal</span>
+                            <span class="fw-semibold">₹@Model.SubTotal</span>
+                        </div>
+
+                        @if (Model.CouponDiscount > 0)
+                        {
+                            <div class="d-flex justify-content-between mb-3 small text-success">
+                                <span class="text-uppercase tracking-wider">Discount (@Model.CouponCode)</span>
+                                <span class="fw-semibold">- ₹@Model.CouponDiscount</span>
+                            </div>
+                        }
+
+                        <div class="d-flex justify-content-between mb-4 pb-3 border-bottom border-gold-subtle small">
+                            <span class="text-muted text-uppercase tracking-wider">Shipping</span>
+                            @if (Model.ShippingCharge == 0)
+                            {
+                                <span class="text-uppercase small fw-semibold text-success">Complimentary</span>
+                            }
+                            else
+                            {
+                                <span class="fw-semibold">₹@Model.ShippingCharge</span>
+                            }
+                        </div>
+
+                        <div class="d-flex justify-content-between fs-5 fw-bold mb-4">
+                            <span class="text-uppercase tracking-widest" style="font-size: 0.95rem;">Total Amount</span>
+                            <span class="text-gold">₹@Model.TotalAmount</span>
+                        </div>
+
+                        <button type="submit" class="btn btn-dark w-100 py-3 text-uppercase tracking-widest fw-bold">
+                            Place Order
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </form>
+    }
+</div>
+
+<!-- Razorpay Integration Simulation Modal Overlay -->
+<div class="modal fade" id="razorpay-simulation-modal" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 rounded-0 shadow-lg bg-charcoal text-white">
+            <div class="modal-body p-5 text-center">
+                <div class="mb-4">
+                    <img src="https://razorpay.com/assets/razorpay-glyph.svg" alt="Razorpay Logo" class="mb-3 animate-pulse" style="width: 50px;" />
+                    <h5 class="text-uppercase tracking-wider fw-bold text-white mb-1">Razorpay Checkout</h5>
+                    <span class="badge badge-gold" style="font-size: 0.65rem;">TEST MODE ACTIVE</span>
+                </div>
+                
+                <div id="payment-processing-step">
+                    <div class="spinner-border text-gold my-4" role="status" style="width: 3rem; height: 3rem;">
+                        <span class="visually-hidden">Loading...</span>
+                    </div>
+                    <p class="text-muted text-uppercase small tracking-widest mb-1">Connecting secure gateways</p>
+                    <h6 class="text-gold fw-bold mb-0">Processing Amount: ₹@Model.TotalAmount</h6>
+                </div>
+
+                <div id="payment-success-step" style="display: none;">
+                    <div class="my-4 text-success display-3">
+                        <i class="bi bi-shield-check-fill"></i>
+                    </div>
+                    <h5 class="text-uppercase tracking-wider fw-bold text-success">Payment Successful!</h5>
+                    <p class="text-muted small">Generating order receipt code...</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        $(document).ready(function () {
+            // Address Same-as checkbox toggler
+            $('#SameAsShipping').on('change', function () {
+                if (this.checked) {
+                    $('#billing-address-fields').slideUp(250);
+                    // Disable inputs so model validation doesn't check them
+                    $('#billing-address-fields input').prop('required', false);
+                } else {
+                    $('#billing-address-fields').slideDown(250);
+                    $('#billing-address-fields input').prop('required', true);
+                }
+            });
+
+            // Form submission intercept for Razorpay modal
+            $('#checkoutForm').on('submit', function (e) {
+                const payMethod = $('input[name="PaymentMethod"]:checked').val();
+                if (payMethod === 'Razorpay') {
+                    e.preventDefault(); // Stop standard submit
+                    
+                    // Trigger Simulated Razorpay modal popup
+                    const modal = new bootstrap.Modal(document.getElementById('razorpay-simulation-modal'));
+                    modal.show();
+
+                    // Start timing actions
+                    setTimeout(function () {
+                        // Swap spinners to success checkmark
+                        $('#payment-processing-step').fadeOut(250, function () {
+                            $('#payment-success-step').fadeIn(250);
+                        });
+
+                        setTimeout(function () {
+                            // Submit the form programmatically
+                            $('#checkoutForm')[0].submit();
+                        }, 2000);
+
+                    }, 2500);
+                }
+            });
+        });
+    </script>
+}

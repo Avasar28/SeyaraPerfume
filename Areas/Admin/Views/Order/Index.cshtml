@@ -1,0 +1,108 @@
+@model IEnumerable<SeyaraPerfume.Models.Order>
+@{
+    Layout = "~/Areas/Admin/Views/Shared/_AdminLayout.cshtml";
+    ViewData["Title"] = "Order Management";
+}
+
+<!-- Alert Notification banners -->
+@if (TempData["OrderSuccess"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show rounded-0 border-0 bg-success text-white py-3 mb-4" role="alert">
+        <i class="bi bi-check-circle-fill me-2"></i> @TempData["OrderSuccess"]
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+}
+@if (TempData["OrderError"] != null)
+{
+    <div class="alert alert-danger alert-dismissible fade show rounded-0 border-0 bg-danger text-white py-3 mb-4" role="alert">
+        <i class="bi bi-exclamation-triangle-fill me-2"></i> @TempData["OrderError"]
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+}
+
+<div class="card border-0 rounded-0 shadow-sm bg-white text-dark">
+    <div class="card-header bg-white border-bottom py-3">
+        <h5 class="mb-1 fw-bold text-uppercase tracking-wider text-dark" style="font-size: 0.95rem;">Customer Orders</h5>
+        <p class="text-muted mb-0 small">Monitor sales transactions, change fulfillment workflow states, and review customer invoices.</p>
+    </div>
+    
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0 text-dark">
+                <thead class="table-light text-uppercase text-muted" style="font-size: 0.7rem; letter-spacing: 1px;">
+                    <tr>
+                        <th class="ps-4 py-3">Order ID</th>
+                        <th class="py-3">Customer</th>
+                        <th class="py-3">Order Date</th>
+                        <th class="py-3">Total Amount</th>
+                        <th class="py-3">Status</th>
+                        <th class="py-3">Payment</th>
+                        <th class="py-3">Method</th>
+                        <th class="text-end pe-4 py-3" style="width: 140px;">Actions</th>
+                    </tr>
+                </thead>
+                <tbody style="font-size: 0.85rem;">
+                    @if (!Model.Any())
+                    {
+                        <tr>
+                            <td colspan="8" class="text-center py-5 text-muted">
+                                <i class="bi bi-cart-x fs-2 d-block mb-2"></i>
+                                No customer orders recorded.
+                            </td>
+                        </tr>
+                    }
+                    else
+                    {
+                        foreach (var item in Model)
+                        {
+                            <tr>
+                                <td class="ps-4 fw-semibold">@item.OrderNumber</td>
+                                <td>
+                                    <div class="fw-semibold">@(item.User != null ? $"{item.User.FirstName} {item.User.LastName}" : "Guest Customer")</div>
+                                    <small class="text-muted">@(item.User?.Email ?? "No Email")</small>
+                                </td>
+                                <td>@item.OrderDate.ToString("dd MMM yyyy HH:mm")</td>
+                                <td class="fw-semibold">₹@item.TotalAmount.ToString("N2")</td>
+                                <td>
+                                    @{
+                                        string badgeClass = item.Status.ToLower() switch
+                                        {
+                                            "pending" => "bg-warning text-dark",
+                                            "confirmed" => "bg-info text-white",
+                                            "packed" => "bg-primary text-white",
+                                            "shipped" => "bg-secondary text-white",
+                                            "delivered" => "bg-success text-white",
+                                            "cancelled" => "bg-danger text-white",
+                                            _ => "bg-light text-dark"
+                                        };
+                                    }
+                                    <span class="badge @badgeClass rounded-0 text-uppercase py-1 px-2 fw-semibold" style="font-size: 0.65rem;">@item.Status</span>
+                                </td>
+                                <td>
+                                    @{
+                                        string pBadgeClass = item.PaymentStatus.ToLower() switch
+                                        {
+                                            "paid" => "bg-success text-white",
+                                            "failed" => "bg-danger text-white",
+                                            "pending" => "bg-warning text-dark",
+                                            _ => "bg-light text-dark"
+                                        };
+                                    }
+                                    <span class="badge @pBadgeClass rounded-0 text-uppercase py-1 px-2 fw-semibold" style="font-size: 0.65rem;">@item.PaymentStatus</span>
+                                </td>
+                                <td>
+                                    <span class="badge bg-dark-matte text-light rounded-0 py-1 px-2" style="font-size: 0.65rem;">@item.PaymentMethod</span>
+                                </td>
+                                <td class="text-end pe-4">
+                                    <a asp-area="Admin" asp-controller="Order" asp-action="Details" asp-route-id="@item.Id" class="btn btn-dark btn-sm rounded-0 text-uppercase fw-semibold" style="font-size: 0.75rem;">
+                                        <i class="bi bi-file-earmark-text"></i> Invoice
+                                    </a>
+                                </td>
+                            </tr>
+                        }
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

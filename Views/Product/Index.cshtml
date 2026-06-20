@@ -1,0 +1,222 @@
+@model IEnumerable<Product>
+@{
+    ViewData["Title"] = "Fragrances Catalog";
+}
+
+<div class="container py-5">
+    <div class="text-center mb-4">
+        <h1 class="text-uppercase tracking-widest fw-bold">Fragrances Catalog</h1>
+        <div class="gold-divider mx-auto my-3"></div>
+        <p class="text-muted">Explore our signature extrait de parfum selections</p>
+    </div>
+
+    <!-- Mobile Filter Trigger Button & Sorting Header -->
+    <div class="d-flex justify-content-between align-items-center mb-4 pb-3 border-bottom">
+        <button class="btn btn-outline-dark btn-sm rounded-0 d-lg-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#filterDrawer" aria-controls="filterDrawer">
+            <i class="bi bi-sliders me-2"></i> Filters
+        </button>
+        <span class="text-muted small d-none d-lg-inline">Showing <span id="product-count">@Model.Count()</span> creations</span>
+        
+        <!-- Sorting -->
+        <div class="d-flex align-items-center gap-2">
+            <label for="sortBy" class="small text-muted text-uppercase tracking-wider d-none d-sm-inline">Sort By:</label>
+            <select id="sortBy" class="form-select form-select-sm rounded-0 border-dark-subtle py-2" style="width: 180px;">
+                <option value="Latest" selected="@(ViewBag.ActiveSort == "Latest" ? "selected" : null)">Latest Arrivals</option>
+                <option value="PriceLowHigh" selected="@(ViewBag.ActiveSort == "PriceLowHigh" ? "selected" : null)">Price: Low to High</option>
+                <option value="PriceHighLow" selected="@(ViewBag.ActiveSort == "PriceHighLow" ? "selected" : null)">Price: High to Low</option>
+                <option value="BestSellers" selected="@(ViewBag.ActiveSort == "BestSellers" ? "selected" : null)">Best Sellers</option>
+            </select>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <!-- 1. LEFT SIDEBAR FILTERS (DESKTOP) -->
+        <aside class="col-lg-3 d-none d-lg-block">
+            <form id="desktopFilterForm" class="filter-form">
+                <!-- Search -->
+                <div class="mb-4">
+                    <h6 class="text-uppercase tracking-wider fw-bold mb-3">Search</h6>
+                    <div class="input-group">
+                        <input type="text" name="search" class="form-control rounded-0 search-input" placeholder="Search perfume..." value="@ViewBag.ActiveSearch" />
+                        <span class="input-group-text bg-white border-start-0 rounded-0"><i class="bi bi-search"></i></span>
+                    </div>
+                </div>
+
+                <!-- Gender Filter -->
+                <div class="mb-4">
+                    <h6 class="text-uppercase tracking-wider fw-bold mb-3">Gender</h6>
+                    <div class="form-check mb-2">
+                        <input class="form-check-input filter-checkbox" type="radio" name="gender" id="genderAll" value="" checked="@(string.IsNullOrEmpty(ViewBag.ActiveGender) ? "checked" : null)">
+                        <label class="form-check-label small" for="genderAll">All</label>
+                    </div>
+                    <div class="form-check mb-2">
+                        <input class="form-check-input filter-checkbox" type="radio" name="gender" id="genderMen" value="Men" checked="@(ViewBag.ActiveGender == "Men" ? "checked" : null)">
+                        <label class="form-check-label small" for="genderMen">Men</label>
+                    </div>
+                    <div class="form-check mb-2">
+                        <input class="form-check-input filter-checkbox" type="radio" name="gender" id="genderWomen" value="Women" checked="@(ViewBag.ActiveGender == "Women" ? "checked" : null)">
+                        <label class="form-check-label small" for="genderWomen">Women</label>
+                    </div>
+                    <div class="form-check mb-2">
+                        <input class="form-check-input filter-checkbox" type="radio" name="gender" id="genderUnisex" value="Unisex" checked="@(ViewBag.ActiveGender == "Unisex" ? "checked" : null)">
+                        <label class="form-check-label small" for="genderUnisex">Unisex</label>
+                    </div>
+                </div>
+
+                <!-- Collections Occasions Filter -->
+                <div class="mb-4">
+                    <h6 class="text-uppercase tracking-wider fw-bold mb-3">Collections</h6>
+                    <div class="form-check mb-2">
+                        <input class="form-check-input filter-checkbox" type="radio" name="categoryId" id="catAll" value="" checked="@(ViewBag.ActiveCategoryId == null ? "checked" : null)">
+                        <label class="form-check-label small" for="catAll">All Collections</label>
+                    </div>
+                    <div class="form-check mb-2">
+                        <input class="form-check-input filter-checkbox" type="radio" name="categoryId" id="catDaily" value="4" checked="@(ViewBag.ActiveCategoryId == 4 ? "checked" : null)">
+                        <label class="form-check-label small" for="catDaily">Daily Wear</label>
+                    </div>
+                    <div class="form-check mb-2">
+                        <input class="form-check-input filter-checkbox" type="radio" name="categoryId" id="catDate" value="5" checked="@(ViewBag.ActiveCategoryId == 5 ? "checked" : null)">
+                        <label class="form-check-label small" for="catDate">Date Night</label>
+                    </div>
+                    <div class="form-check mb-2">
+                        <input class="form-check-input filter-checkbox" type="radio" name="categoryId" id="catFestive" value="6" checked="@(ViewBag.ActiveCategoryId == 6 ? "checked" : null)">
+                        <label class="form-check-label small" for="catFestive">Festive Wear</label>
+                    </div>
+                </div>
+
+                <!-- Sizes Filter -->
+                <div class="mb-4">
+                    <h6 class="text-uppercase tracking-wider fw-bold mb-3">Sizes</h6>
+                    <div class="form-check mb-2">
+                        <input class="form-check-input filter-checkbox" type="radio" name="size" id="sizeAll" value="" checked="@(string.IsNullOrEmpty(ViewBag.ActiveSize) ? "checked" : null)">
+                        <label class="form-check-label small" for="sizeAll">All Sizes</label>
+                    </div>
+                    <div class="form-check mb-2">
+                        <input class="form-check-input filter-checkbox" type="radio" name="size" id="size50" value="50ml" checked="@(ViewBag.ActiveSize == "50ml" ? "checked" : null)">
+                        <label class="form-check-label small" for="size50">50ml</label>
+                    </div>
+                    <div class="form-check mb-2">
+                        <input class="form-check-input filter-checkbox" type="radio" name="size" id="size100" value="100ml" checked="@(ViewBag.ActiveSize == "100ml" ? "checked" : null)">
+                        <label class="form-check-label small" for="size100">100ml</label>
+                    </div>
+                </div>
+
+                <!-- Price Range Filter -->
+                <div class="mb-4">
+                    <h6 class="text-uppercase tracking-wider fw-bold mb-3">Max Price</h6>
+                    <input type="range" class="form-range price-range-slider" min="500" max="3000" step="100" value="@(ViewBag.ActiveMaxPrice ?? 3000)" id="maxPriceSlider">
+                    <div class="d-flex justify-content-between small text-muted mt-1">
+                        <span>₹500</span>
+                        <span class="fw-bold text-dark">₹<span class="price-val-label">@(ViewBag.ActiveMaxPrice ?? 3000)</span></span>
+                        <span>₹3000</span>
+                    </div>
+                    <input type="hidden" name="maxPrice" class="max-price-input" value="@(ViewBag.ActiveMaxPrice ?? 3000)" />
+                    <input type="hidden" name="minPrice" value="500" />
+                </div>
+            </form>
+        </aside>
+
+        <!-- 2. MAIN PRODUCTS GRID WRAPPER -->
+        <div class="col-lg-9 col-12">
+            <div id="product-grid-container">
+                <!-- Renders the cards grid dynamically via AJAX -->
+                <partial name="_ProductGrid" model="Model" />
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 3. MOBILE FILTERS DRAWER (OFFCANVAS) -->
+<div class="offcanvas offcanvas-start rounded-0" tabindex="-1" id="filterDrawer" aria-labelledby="filterDrawerLabel">
+    <div class="offcanvas-header border-bottom">
+        <h5 class="offcanvas-title text-uppercase tracking-wider fw-bold" id="filterDrawerLabel">Filters</h5>
+        <button type="button" class="btn-close text-reset" data-bs-dismiss="offcanvas" aria-label="Close"></button>
+    </div>
+    <div class="offcanvas-body">
+        <form id="mobileFilterForm" class="filter-form">
+            <!-- Search -->
+            <div class="mb-4">
+                <h6 class="text-uppercase tracking-wider fw-bold mb-3">Search</h6>
+                <div class="input-group">
+                    <input type="text" name="search" class="form-control rounded-0 search-input" placeholder="Search perfume..." value="@ViewBag.ActiveSearch" />
+                    <span class="input-group-text bg-white border-start-0 rounded-0"><i class="bi bi-search"></i></span>
+                </div>
+            </div>
+
+            <!-- Gender Filter -->
+            <div class="mb-4">
+                <h6 class="text-uppercase tracking-wider fw-bold mb-3">Gender</h6>
+                <div class="form-check mb-2">
+                    <input class="form-check-input filter-checkbox" type="radio" name="gender" id="mGenderAll" value="" checked="@(string.IsNullOrEmpty(ViewBag.ActiveGender) ? "checked" : null)">
+                    <label class="form-check-label small" for="mGenderAll">All</label>
+                </div>
+                <div class="form-check mb-2">
+                    <input class="form-check-input filter-checkbox" type="radio" name="gender" id="mGenderMen" value="Men" checked="@(ViewBag.ActiveGender == "Men" ? "checked" : null)">
+                    <label class="form-check-label small" for="mGenderMen">Men</label>
+                </div>
+                <div class="form-check mb-2">
+                    <input class="form-check-input filter-checkbox" type="radio" name="gender" id="mGenderWomen" value="Women" checked="@(ViewBag.ActiveGender == "Women" ? "checked" : null)">
+                    <label class="form-check-label small" for="mGenderWomen">Women</label>
+                </div>
+                <div class="form-check mb-2">
+                    <input class="form-check-input filter-checkbox" type="radio" name="gender" id="mGenderUnisex" value="Unisex" checked="@(ViewBag.ActiveGender == "Unisex" ? "checked" : null)">
+                    <label class="form-check-label small" for="mGenderUnisex">Unisex</label>
+                </div>
+            </div>
+
+            <!-- Collections Occasions Filter -->
+            <div class="mb-4">
+                <h6 class="text-uppercase tracking-wider fw-bold mb-3">Collections</h6>
+                <div class="form-check mb-2">
+                    <input class="form-check-input filter-checkbox" type="radio" name="categoryId" id="mCatAll" value="" checked="@(ViewBag.ActiveCategoryId == null ? "checked" : null)">
+                    <label class="form-check-label small" for="mCatAll">All Collections</label>
+                </div>
+                <div class="form-check mb-2">
+                    <input class="form-check-input filter-checkbox" type="radio" name="categoryId" id="mCatDaily" value="4" checked="@(ViewBag.ActiveCategoryId == 4 ? "checked" : null)">
+                    <label class="form-check-label small" for="mCatDaily">Daily Wear</label>
+                </div>
+                <div class="form-check mb-2">
+                    <input class="form-check-input filter-checkbox" type="radio" name="categoryId" id="mCatDate" value="5" checked="@(ViewBag.ActiveCategoryId == 5 ? "checked" : null)">
+                    <label class="form-check-label small" for="mCatDate">Date Night</label>
+                </div>
+                <div class="form-check mb-2">
+                    <input class="form-check-input filter-checkbox" type="radio" name="categoryId" id="mCatFestive" value="6" checked="@(ViewBag.ActiveCategoryId == 6 ? "checked" : null)">
+                    <label class="form-check-label small" for="mCatFestive">Festive Wear</label>
+                </div>
+            </div>
+
+            <!-- Sizes Filter -->
+            <div class="mb-4">
+                <h6 class="text-uppercase tracking-wider fw-bold mb-3">Sizes</h6>
+                <div class="form-check mb-2">
+                    <input class="form-check-input filter-checkbox" type="radio" name="size" id="mSizeAll" value="" checked="@(string.IsNullOrEmpty(ViewBag.ActiveSize) ? "checked" : null)">
+                    <label class="form-check-label small" for="mSizeAll">All Sizes</label>
+                </div>
+                <div class="form-check mb-2">
+                    <input class="form-check-input filter-checkbox" type="radio" name="size" id="mSize50" value="50ml" checked="@(ViewBag.ActiveSize == "50ml" ? "checked" : null)">
+                    <label class="form-check-label small" for="mSize50">50ml</label>
+                </div>
+                <div class="form-check mb-2">
+                    <input class="form-check-input filter-checkbox" type="radio" name="size" id="mSize100" value="100ml" checked="@(ViewBag.ActiveSize == "100ml" ? "checked" : null)">
+                    <label class="form-check-label small" for="mSize100">100ml</label>
+                </div>
+            </div>
+
+            <!-- Price Range Filter -->
+            <div class="mb-4">
+                <h6 class="text-uppercase tracking-wider fw-bold mb-3">Max Price</h6>
+                <input type="range" class="form-range price-range-slider" min="500" max="3000" step="100" value="@(ViewBag.ActiveMaxPrice ?? 3000)" id="mobileMaxPriceSlider">
+                <div class="d-flex justify-content-between small text-muted mt-1">
+                    <span>₹500</span>
+                    <span class="fw-bold text-dark">₹<span class="price-val-label">@(ViewBag.ActiveMaxPrice ?? 3000)</span></span>
+                    <span>₹3000</span>
+                </div>
+                <input type="hidden" name="maxPrice" class="max-price-input" value="@(ViewBag.ActiveMaxPrice ?? 3000)" />
+                <input type="hidden" name="minPrice" value="500" />
+            </div>
+
+            <!-- Mobile action button -->
+            <button class="btn btn-dark w-100 rounded-0 py-2 text-uppercase" type="button" data-bs-dismiss="offcanvas">Apply Filters</button>
+        </form>
+    </div>
+</div>

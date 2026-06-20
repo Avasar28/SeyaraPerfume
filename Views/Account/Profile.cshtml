@@ -1,0 +1,168 @@
+@model User
+@{
+    ViewData["Title"] = "My Profile";
+    var address = ViewBag.Address as AddressViewModel;
+}
+
+<div class="container py-5">
+    <div class="text-center mb-5">
+        <small class="text-uppercase tracking-widest text-gold d-block mb-1">Customer Dashboard</small>
+        <h1 class="text-uppercase tracking-widest fw-bold">My Account</h1>
+        <div class="gold-divider mx-auto my-3"></div>
+    </div>
+
+    <!-- Feedback alerts -->
+    @if (TempData["ProfileSuccess"] != null)
+    {
+        <div class="alert alert-success rounded-0 border-0 bg-gold-subtle text-dark tracking-wider text-uppercase small mb-4 py-3" role="alert">
+            <i class="bi bi-patch-check-fill me-2 text-gold"></i>@TempData["ProfileSuccess"]
+        </div>
+    }
+    @if (TempData["ProfileError"] != null)
+    {
+        <div class="alert alert-danger rounded-0 border-0 bg-danger-subtle text-dark tracking-wider text-uppercase small mb-4 py-3" role="alert">
+            <i class="bi bi-exclamation-triangle-fill me-2 text-danger"></i>@TempData["ProfileError"]
+        </div>
+    }
+
+    <div class="row g-5">
+        <!-- Dashboard Navigation Column (Left) -->
+        <div class="col-lg-3">
+            <div class="card bg-white border border-gold-subtle rounded-0 p-4 shadow-sm mb-4">
+                <div class="text-center mb-4">
+                    <div class="rounded-circle bg-gold-subtle text-gold mx-auto d-flex align-items-center justify-content-center mb-3" style="width: 70px; height: 70px; font-size: 2rem;">
+                        <i class="bi bi-person-circle"></i>
+                    </div>
+                    <h5 class="text-uppercase fw-bold text-dark mb-0">@Model.FirstName @Model.LastName</h5>
+                    <small class="text-muted">Customer since @Model.CreatedAt.ToString("yyyy")</small>
+                </div>
+
+                <div class="nav flex-column nav-pills text-uppercase tracking-wider fs-7 gap-2">
+                    <a asp-action="Profile" class="nav-link active text-center text-lg-start border rounded-0 py-3" style="background-color: var(--color-charcoal); border-color: var(--color-charcoal) !important;">
+                        <i class="bi bi-shield-lock me-2"></i>My Profile
+                    </a>
+                    <a asp-action="Orders" class="nav-link text-center text-lg-start border border-gold-subtle rounded-0 text-dark py-3 hover-gold-bg">
+                        <i class="bi bi-bag-check me-2"></i>My Orders
+                    </a>
+                    <a asp-action="Logout" class="nav-link text-center text-lg-start border border-gold-subtle rounded-0 text-danger py-3 hover-danger-bg">
+                        <i class="bi bi-box-arrow-right me-2"></i>Sign Out
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Detail Panels Column (Right) -->
+        <div class="col-lg-9">
+            <div class="row g-4">
+                <!-- Personal Details -->
+                <div class="col-12">
+                    <div class="card bg-white border border-gold-subtle rounded-0 p-4 shadow-sm">
+                        <h5 class="text-uppercase tracking-wider fw-bold text-dark border-bottom border-gold-subtle pb-3 mb-4">Personal Details</h5>
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <span class="text-muted text-uppercase tracking-wide small d-block">First Name</span>
+                                <span class="fw-semibold text-dark">@Model.FirstName</span>
+                            </div>
+                            <div class="col-md-6">
+                                <span class="text-muted text-uppercase tracking-wide small d-block">Last Name</span>
+                                <span class="fw-semibold text-dark">@Model.LastName</span>
+                            </div>
+                            <div class="col-md-6">
+                                <span class="text-muted text-uppercase tracking-wide small d-block">Email Address</span>
+                                <span class="fw-semibold text-dark">@Model.Email</span>
+                            </div>
+                            <div class="col-md-6">
+                                <span class="text-muted text-uppercase tracking-wide small d-block">Contact Phone</span>
+                                <span class="fw-semibold text-dark">@Model.Phone</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Default Address Management -->
+                <div class="col-12">
+                    <div class="card bg-white border border-gold-subtle rounded-0 p-4 shadow-sm">
+                        <h5 class="text-uppercase tracking-wider fw-bold text-dark border-bottom border-gold-subtle pb-3 mb-4">Default Delivery Address</h5>
+                        
+                        <div class="row g-4">
+                            <!-- Left: Display Address -->
+                            <div class="col-md-5">
+                                @if (address != null && !string.IsNullOrEmpty(address.AddressLine1))
+                                {
+                                    <div class="bg-light p-4 border border-gold-subtle h-100">
+                                        <h6 class="text-uppercase fw-bold text-dark mb-3"><i class="bi bi-geo-alt-fill text-gold me-2"></i>Active Address</h6>
+                                        <p class="small text-dark mb-0" style="line-height: 1.8;">
+                                            <strong>@address.FirstName @address.LastName</strong><br />
+                                            @address.AddressLine1<br />
+                                            @if (!string.IsNullOrEmpty(address.AddressLine2))
+                                            {
+                                                @address.AddressLine2<br />
+                                            }
+                                            @address.City, @address.State - @address.PostalCode<br />
+                                            @address.Country<br />
+                                            Phone: @address.Phone
+                                        </p>
+                                    </div>
+                                }
+                                else
+                                {
+                                    <div class="bg-light p-4 border border-dashed border-gold h-100 d-flex flex-column align-items-center justify-content-center text-center">
+                                        <i class="bi bi-house-x text-muted fs-3 mb-2"></i>
+                                        <p class="small text-muted mb-0">No default shipping address set. Save below to configure.</p>
+                                    </div>
+                                }
+                            </div>
+
+                            <!-- Right: Update Form -->
+                            <div class="col-md-7 border-start border-gold-subtle">
+                                <h6 class="text-uppercase fw-bold text-dark mb-3">Update Address Details</h6>
+                                <form asp-action="UpdateAddress" method="post">
+                                    <div class="row g-2">
+                                        <div class="col-md-6">
+                                            <input type="text" name="FirstName" class="form-control rounded-0 text-dark bg-white" placeholder="First Name" value="@(address?.FirstName)" required />
+                                        </div>
+                                        <div class="col-md-6">
+                                            <input type="text" name="LastName" class="form-control rounded-0 text-dark bg-white" placeholder="Last Name" value="@(address?.LastName)" required />
+                                        </div>
+                                        <div class="col-12">
+                                            <input type="text" name="AddressLine1" class="form-control rounded-0 text-dark bg-white" placeholder="Street Address, Flat, Building" value="@(address?.AddressLine1)" required />
+                                        </div>
+                                        <div class="col-12">
+                                            <input type="text" name="AddressLine2" class="form-control rounded-0 text-dark bg-white" placeholder="Apartment, Landmark, Suite" value="@(address?.AddressLine2)" />
+                                        </div>
+                                        <div class="col-md-6">
+                                            <input type="text" name="City" class="form-control rounded-0 text-dark bg-white" placeholder="City" value="@(address?.City)" required />
+                                        </div>
+                                        <div class="col-md-3">
+                                            <input type="text" name="State" class="form-control rounded-0 text-dark bg-white" placeholder="State" value="@(address?.State)" required />
+                                        </div>
+                                        <div class="col-md-3">
+                                            <input type="text" name="PostalCode" class="form-control rounded-0 text-dark bg-white" placeholder="Postal Code" value="@(address?.PostalCode)" required />
+                                        </div>
+                                        <div class="col-md-6">
+                                            <select name="Country" class="form-select rounded-0 bg-white text-dark py-2" required>
+                                                <option value="India">India</option>
+                                                <option value="United Arab Emirates">United Arab Emirates</option>
+                                                <option value="Saudi Arabia">Saudi Arabia</option>
+                                                <option value="United States">United States</option>
+                                                <option value="United Kingdom">United Kingdom</option>
+                                            </select>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <input type="text" name="Phone" class="form-control rounded-0 text-dark bg-white" placeholder="Phone" value="@(address?.Phone)" required />
+                                        </div>
+                                        <div class="col-12 mt-3 text-end">
+                                            <button type="submit" class="btn btn-dark px-4 py-2 text-uppercase tracking-wider small fw-bold">
+                                                Save Address
+                                            </button>
+                                        </div>
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,610 @@
+/* SEYARA LUXURY THEME STYLING - CUSTOM CSS */
+
+:root {
+    --color-gold: #C8994B;
+    --color-gold-hover: #D9B470;
+    --color-gold-subtle: rgba(200, 153, 75, 0.15);
+    --color-charcoal: #121212;
+    --color-cream: #FDFCFA;
+    --color-white: #FFFFFF;
+    --color-border: #E8E8E8;
+    --font-primary: 'Montserrat', sans-serif;
+}
+
+/* Base Styles */
+html {
+    font-size: 15px;
+    position: relative;
+    min-height: 100%;
+    scroll-behavior: smooth;
+}
+
+body {
+    font-family: var(--font-primary);
+    color: var(--color-charcoal);
+    background-color: var(--color-cream);
+    overflow-x: hidden;
+    letter-spacing: 0.05rem;
+}
+
+/* Helpers */
+.text-gold {
+    color: var(--color-gold) !important;
+}
+
+.bg-gold {
+    background-color: var(--color-gold) !important;
+}
+
+.bg-gold-subtle {
+    background-color: var(--color-gold-subtle) !important;
+}
+
+.bg-charcoal {
+    background-color: var(--color-charcoal) !important;
+}
+
+.tracking-widest {
+    letter-spacing: 0.2rem !important;
+}
+
+.tracking-wider {
+    letter-spacing: 0.1rem !important;
+}
+
+.fs-xsmall {
+    font-size: 0.7rem !important;
+}
+
+.border-gold-subtle {
+    border-color: var(--color-gold-subtle) !important;
+}
+
+.border-white-30 {
+    border-color: rgba(255, 255, 255, 0.3) !important;
+}
+
+.border-white-10 {
+    border-color: rgba(255, 255, 255, 0.1) !important;
+}
+
+/* Announcement Bar */
+.announcement-bar {
+    background-color: var(--color-charcoal);
+    color: var(--color-white);
+    font-size: 0.75rem;
+    font-weight: 500;
+    letter-spacing: 0.15rem;
+}
+
+/* Navigation Header */
+.navbar-brand .brand-text {
+    font-size: 1.6rem;
+    font-weight: 700;
+    color: var(--color-charcoal);
+    letter-spacing: 0.3rem;
+    transition: color 0.3s ease;
+}
+
+.navbar-brand:hover .brand-text {
+    color: var(--color-gold);
+}
+
+.navbar-nav .nav-link {
+    font-size: 0.85rem;
+    font-weight: 500;
+    color: var(--color-charcoal);
+    padding: 0.5rem 1.2rem !important;
+    transition: color 0.3s ease;
+}
+
+.navbar-nav .nav-link:hover, 
+.navbar-nav .nav-link.active {
+    color: var(--color-gold) !important;
+}
+
+.utility-icons .nav-link {
+    color: var(--color-charcoal);
+    padding: 0.25rem 0.5rem;
+    transition: color 0.3s ease;
+}
+
+.utility-icons .nav-link:hover {
+    color: var(--color-gold);
+}
+
+.utility-icons .badge {
+    padding: 0.35em 0.55em;
+    font-size: 0.65rem;
+}
+
+/* Buttons (0px border-radius luxury look) */
+.btn {
+    border-radius: 0px !important;
+    font-family: var(--font-primary);
+    font-size: 0.8rem;
+    letter-spacing: 0.12rem;
+    transition: all 0.3s ease-in-out;
+}
+
+.btn-gold {
+    background-color: var(--color-gold);
+    color: var(--color-white);
+    border: 1px solid var(--color-gold);
+}
+
+.btn-gold:hover, .btn-gold:focus {
+    background-color: var(--color-gold-hover);
+    border-color: var(--color-gold-hover);
+    color: var(--color-white);
+}
+
+.btn-outline-dark {
+    border-color: var(--color-charcoal);
+    color: var(--color-charcoal);
+}
+
+.btn-outline-dark:hover, .btn-outline-dark:focus {
+    background-color: var(--color-charcoal);
+    color: var(--color-white);
+}
+
+.btn-outline-gold {
+    border-color: var(--color-gold);
+    color: var(--color-gold);
+}
+
+.btn-outline-gold:hover, .btn-outline-gold:focus {
+    background-color: var(--color-gold);
+    color: var(--color-white);
+}
+
+.btn-dark {
+    background-color: var(--color-charcoal);
+    color: var(--color-white);
+    border: 1px solid var(--color-charcoal);
+}
+
+.btn-dark:hover, .btn-dark:focus {
+    background-color: var(--color-gold);
+    border-color: var(--color-gold);
+    color: var(--color-white);
+}
+
+/* Inputs & Form Controls */
+.form-control {
+    border-radius: 0px !important;
+    border: 1px solid var(--color-border);
+    font-family: var(--font-primary);
+    padding: 0.6rem 0.9rem;
+    font-size: 0.9rem;
+    transition: border-color 0.3s ease;
+}
+
+.form-control:focus {
+    box-shadow: none !important;
+    border-color: var(--color-gold) !important;
+}
+
+/* Dividers */
+.gold-divider {
+    height: 1px;
+    width: 60px;
+    background-color: var(--color-gold);
+}
+
+/* Hero Section */
+.hero-section {
+    background: linear-gradient(rgba(18, 18, 18, 0.72), rgba(18, 18, 18, 0.76)), url('/images/hero-bg.jpg') center/cover no-repeat;
+    background-color: var(--color-charcoal);
+    min-height: 75vh;
+}
+
+/* Animations */
+.animate-fade-in {
+    opacity: 0;
+    transform: translateY(20px);
+    animation: fadeInUp 1s forwards ease;
+}
+
+.animate-fade-in-delayed {
+    opacity: 0;
+    transform: translateY(20px);
+    animation: fadeInUp 1s 0.3s forwards ease;
+}
+
+.animate-fade-in-button {
+    opacity: 0;
+    transform: translateY(20px);
+    animation: fadeInUp 1s 0.6s forwards ease;
+}
+
+@keyframes fadeInUp {
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Product Cards */
+.product-card {
+    transition: transform 0.4s cubic-bezier(0.165, 0.84, 0.44, 1), box-shadow 0.4s ease;
+    background-color: var(--color-white);
+}
+
+.product-card:hover {
+    transform: translateY(-8px);
+    box-shadow: 0 12px 30px rgba(0,0,0,0.08) !important;
+}
+
+.product-card img {
+    transition: transform 0.6s ease;
+    max-height: 320px;
+    object-fit: contain;
+}
+
+.product-card:hover img {
+    transform: scale(1.03);
+}
+
+/* Footer link hover animation */
+.footer-links a {
+    position: relative;
+    display: inline-block;
+    transition: color 0.3s ease;
+}
+
+.footer-links a:hover {
+    color: var(--color-gold) !important;
+}
+
+/* Progress bar customization */
+.progress-bar.bg-gold {
+    background-color: var(--color-gold) !important;
+}
+
+/* Infinite Scrolling Feature Strip */
+.marquee-container {
+    overflow: hidden;
+    white-space: nowrap;
+    background-color: var(--color-charcoal);
+    border-top: 1px solid rgba(200, 153, 75, 0.2);
+    border-bottom: 1px solid rgba(200, 153, 75, 0.2);
+}
+
+.marquee-content {
+    display: inline-block;
+    padding: 1rem 0;
+    animation: marquee 28s linear infinite;
+}
+
+.marquee-item {
+    display: inline-block;
+    color: var(--color-white);
+    font-size: 0.8rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.18rem;
+    padding: 0 2.5rem;
+    position: relative;
+}
+
+.marquee-item::after {
+    content: "•";
+    color: var(--color-gold);
+    position: absolute;
+    right: -0.15rem;
+    top: 50%;
+    transform: translateY(-50%);
+}
+
+@keyframes marquee {
+    0% { transform: translate3d(0, 0, 0); }
+    100% { transform: translate3d(-50%, 0, 0); }
+}
+
+/* Interactive Size Badges & Price Display */
+.size-badge {
+    cursor: pointer;
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.05rem;
+    padding: 0.25rem 0.75rem;
+    border: 1px solid var(--color-border);
+    background-color: var(--color-white);
+    transition: all 0.2s ease;
+    user-select: none;
+}
+
+.size-badge:hover {
+    border-color: var(--color-charcoal);
+}
+
+.size-badge.active {
+    border-color: var(--color-gold);
+    background-color: var(--color-gold-subtle);
+    color: var(--color-gold);
+}
+
+/* Product Card Badges */
+.card-badge-container {
+    position: absolute;
+    top: 15px;
+    left: 15px;
+    z-index: 10;
+}
+
+.badge-gold {
+    background-color: var(--color-gold);
+    color: var(--color-white);
+    font-size: 0.65rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05rem;
+    padding: 0.35rem 0.75rem;
+    border-radius: 0px;
+}
+
+/* Brand Story */
+.story-section {
+    background-color: var(--color-white);
+    position: relative;
+}
+
+.story-quote {
+    font-size: 1.35rem;
+    line-height: 2.3rem;
+    font-weight: 300;
+    max-width: 850px;
+    margin: 0 auto;
+    letter-spacing: 0.06rem;
+    font-style: italic;
+    color: #444;
+}
+
+/* Commitments */
+.commitment-card {
+    background-color: var(--color-white);
+    border: 1px solid var(--color-border);
+    transition: all 0.3s cubic-bezier(0.165, 0.84, 0.44, 1);
+    height: 100%;
+}
+
+.commitment-card:hover {
+    border-color: var(--color-gold);
+    transform: translateY(-6px);
+    box-shadow: 0 10px 25px rgba(0,0,0,0.04);
+}
+
+.commitment-card .icon-container {
+    color: var(--color-gold);
+    margin-bottom: 1rem;
+}
+
+/* Collections Grid */
+.collection-card {
+    position: relative;
+    overflow: hidden;
+    height: 380px;
+    background-color: var(--color-charcoal);
+}
+
+.collection-card img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 1.2s cubic-bezier(0.165, 0.84, 0.44, 1);
+}
+
+.collection-card:hover img {
+    transform: scale(1.08);
+}
+
+.collection-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(to top, rgba(18, 18, 18, 0.85) 5%, rgba(18, 18, 18, 0.3) 60%, rgba(18, 18, 18, 0.1) 100%);
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    padding: 2.2rem;
+    color: var(--color-white);
+    transition: background 0.4s ease;
+}
+
+.collection-card:hover .collection-overlay {
+    background: linear-gradient(to top, rgba(18, 18, 18, 0.95) 5%, rgba(18, 18, 18, 0.4) 60%, rgba(18, 18, 18, 0.1) 100%);
+}
+
+/* ----------------------------------------------------
+   PRODUCT DETAIL PAGE SPECIFIC STYLES
+   ---------------------------------------------------- */
+
+/* 1. PDP Gallery */
+.thumbnail-img {
+    cursor: pointer;
+    border: 1px solid var(--color-border);
+    transition: all 0.3s ease;
+    width: 75px;
+    height: 75px;
+    object-fit: contain;
+    background-color: var(--color-white);
+}
+
+.thumbnail-img:hover, 
+.thumbnail-img.active {
+    border-color: var(--color-gold);
+}
+
+/* 2. Quantity Selector block */
+.qty-selector {
+    border: 1px solid var(--color-border);
+    background-color: var(--color-white);
+    max-width: 120px;
+    height: 40px;
+    display: flex;
+    align-items: center;
+}
+
+.qty-btn {
+    border: none;
+    background: transparent;
+    color: var(--color-charcoal);
+    width: 35px;
+    height: 35px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: color 0.2s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.qty-btn:hover {
+    color: var(--color-gold);
+}
+
+.qty-input {
+    border: none;
+    text-align: center;
+    width: 50px;
+    font-weight: bold;
+    font-size: 0.9rem;
+}
+
+.qty-input:focus {
+    outline: none;
+}
+
+/* 3. Fragrance Notes Column Architecture */
+.note-card {
+    background-color: var(--color-white);
+    border: 1px solid var(--color-border);
+    padding: 2rem;
+    height: 100%;
+    transition: all 0.3s ease;
+}
+
+.note-card:hover {
+    border-color: var(--color-gold);
+    transform: translateY(-4px);
+    box-shadow: 0 10px 20px rgba(0,0,0,0.03);
+}
+
+.note-badge {
+    background-color: var(--color-gold-subtle);
+    color: var(--color-gold);
+    font-weight: 700;
+    font-size: 0.72rem;
+    letter-spacing: 0.08rem;
+    padding: 0.4rem 1rem;
+    display: inline-block;
+    text-transform: uppercase;
+    margin-bottom: 1rem;
+}
+
+/* 4. Accordion custom styling */
+.accordion-item {
+    border-radius: 0px !important;
+    border-left: none;
+    border-right: none;
+    border-color: var(--color-border);
+}
+
+.accordion-button {
+    border-radius: 0px !important;
+    font-family: var(--font-primary);
+    font-weight: 600;
+    font-size: 0.85rem;
+    letter-spacing: 0.08rem;
+    text-transform: uppercase;
+    color: var(--color-charcoal) !important;
+    background-color: transparent !important;
+    box-shadow: none !important;
+    padding: 1.1rem 0;
+}
+
+.accordion-button:not(.collapsed) {
+    color: var(--color-gold) !important;
+}
+
+.accordion-body {
+    padding: 0 0 1.2rem 0;
+    font-size: 0.88rem;
+    color: #555;
+    line-height: 1.6rem;
+}
+
+/* Quantity Cart Adjusters */
+.qty-btn-cart {
+    border: none;
+    background: transparent;
+    color: var(--color-charcoal);
+    width: 30px;
+    height: 30px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: color 0.2s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.qty-btn-cart:hover {
+    color: var(--color-gold);
+}
+
+.qty-input-cart {
+    border: none;
+    text-align: center;
+    width: 45px;
+    font-weight: bold;
+    font-size: 0.85rem;
+    background: transparent;
+}
+
+.qty-input-cart:focus {
+    outline: none;
+}
+
+/* Hover Helpers */
+.hover-gold:hover {
+    color: var(--color-gold) !important;
+}
+
+.hover-gold-underline:hover {
+    color: var(--color-gold-hover) !important;
+    text-decoration: underline !important;
+}
+
+.hover-gold-bg:hover {
+    background-color: var(--color-gold-subtle) !important;
+    color: var(--color-gold) !important;
+}
+
+.hover-danger-bg:hover {
+    background-color: rgba(220, 53, 69, 0.1) !important;
+    color: #dc3545 !important;
+}
+
+/* Simulated Razorpay Overlay pulse */
+.animate-pulse {
+    animation: pulse 1.5s infinite;
+}
+
+@keyframes pulse {
+    0% { transform: scale(1); opacity: 1; }
+    50% { transform: scale(1.08); opacity: 0.8; }
+    100% { transform: scale(1); opacity: 1; }
+}
+
+.border-dashed {
+    border-style: dashed !important;
+}
+
+.fs-7 {
+    font-size: 0.82rem !important;
+}

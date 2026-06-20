@@ -1,0 +1,89 @@
+@model IEnumerable<Product>
+
+<div class="row g-4">
+    @if (Model != null && Model.Any())
+    {
+        @foreach (var product in Model)
+        {
+            // Dynamic size and pricing parameters for interactive display
+            decimal orig50 = product.Price;
+            decimal sale50 = product.Price;
+            decimal orig100 = product.Price * 1.6m;
+            decimal sale100 = product.Price * 1.6m;
+
+            if (product.Id == 1) { orig50 = 1499; sale50 = 1199; orig100 = 2499; sale100 = 1999; }
+            else if (product.Id == 2) { orig50 = 1399; sale50 = 1099; orig100 = 2299; sale100 = 1799; }
+            else if (product.Id == 3) { orig50 = 1299; sale50 = 999;  orig100 = 2099; sale100 = 1599; }
+            else if (product.Id == 4) { orig50 = 1599; sale50 = 1299; orig100 = 2699; sale100 = 2199; }
+            else if (product.Id == 5) { orig50 = 1199; sale50 = 899;  orig100 = 1899; sale100 = 1399; }
+
+            int discount50 = (int)(((orig50 - sale50) / orig50) * 100);
+            int discount100 = (int)(((orig100 - sale100) / orig100) * 100);
+
+            <div class="col-6 col-md-4 col-lg-3">
+                <div class="card h-100 border-0 rounded-0 shadow-sm product-card text-center position-relative" id="product-card-@product.Id">
+                    
+                    <!-- Discount Badge -->
+                    <div class="card-badge-container">
+                        <span class="badge badge-gold discount-badge">@discount50% OFF</span>
+                    </div>
+
+                    <!-- Product Image -->
+                    <div class="bg-light p-3 position-relative overflow-hidden" style="height: 240px; display: flex; align-items: center; justify-content: center;">
+                        <img src="@product.ImageUrl" class="img-fluid rounded-0" alt="@product.Name" onerror="this.onerror=null; this.src='/images/products/placeholder.jpg';">
+                    </div>
+
+                    <div class="card-body d-flex flex-column justify-content-between p-3">
+                        <div>
+                            <!-- Inspired By Text -->
+                            <small class="text-uppercase text-muted d-block mb-1 tracking-wider" style="font-size: 0.65rem;">@product.InspiredBy</small>
+                            
+                            <!-- Product Name -->
+                            <h6 class="card-title text-uppercase fw-bold mb-2" style="font-size: 0.85rem; letter-spacing: 0.05rem;">@product.Name</h6>
+                            
+                            <!-- Size Options (Interactive Toggle) -->
+                            <div class="d-flex justify-content-center gap-1 mb-2 size-options-container">
+                                <span class="size-badge active" 
+                                      data-size="50ml" 
+                                      data-orig="₹@orig50" 
+                                      data-sale="₹@sale50" 
+                                      data-discount="@discount50% OFF">50ml</span>
+                                <span class="size-badge" 
+                                      data-size="100ml" 
+                                      data-orig="₹@orig100" 
+                                      data-sale="₹@sale100" 
+                                      data-discount="@discount100% OFF">100ml</span>
+                            </div>
+
+                            <!-- Price Display -->
+                            <div class="price-container mb-3" style="font-size: 0.85rem;">
+                                <span class="text-decoration-line-through text-muted me-2 orig-price-display">₹@orig50</span>
+                                <span class="text-gold fw-bold sale-price-display">₹@sale50</span>
+                            </div>
+                        </div>
+
+                        <!-- Action Buttons -->
+                        <div class="d-flex flex-column gap-2 mt-auto">
+                            <!-- Add to Bag form -->
+                            <form asp-controller="Cart" asp-action="Add" method="post" class="add-to-cart-form m-0">
+                                <input type="hidden" name="productId" value="@product.Id" />
+                                <input type="hidden" name="quantity" value="1" />
+                                <input type="hidden" name="selectedVolume" class="selected-volume-input" value="50ml" />
+                                <button type="submit" class="btn btn-dark rounded-0 w-100 py-2 text-uppercase tracking-wider small fw-bold" style="font-size: 0.7rem;">Add to Bag</button>
+                            </form>
+                            <a asp-controller="Product" asp-action="Details" asp-route-id="@product.Id" class="btn btn-outline-dark rounded-0 w-100 py-2 text-uppercase tracking-wider small fw-bold" style="font-size: 0.7rem;">View Details</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+    }
+    else
+    {
+        <div class="col-12 text-center py-5 my-5">
+            <i class="bi bi-search fs-1 text-muted mb-3 d-block"></i>
+            <h5 class="text-uppercase tracking-wider fw-bold text-dark">No Products Found</h5>
+            <p class="text-muted">We couldn''t find any perfumes matching your active filters.</p>
+        </div>
+    }
+</div>

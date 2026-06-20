@@ -1,0 +1,73 @@
+@model IEnumerable<SeyaraPerfume.Models.User>
+@{
+    Layout = "~/Areas/Admin/Views/Shared/_AdminLayout.cshtml";
+    ViewData["Title"] = "Customer Directory";
+}
+
+<div class="card border-0 rounded-0 shadow-sm bg-white text-dark">
+    <div class="card-header bg-white border-bottom py-3">
+        <h5 class="mb-1 fw-bold text-uppercase tracking-wider text-dark" style="font-size: 0.95rem;">Registered Customers</h5>
+        <p class="text-muted mb-0 small">Access contact profiles and manage member accounts registered on Seyara store.</p>
+    </div>
+    
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0 text-dark">
+                <thead class="table-light text-uppercase text-muted" style="font-size: 0.7rem; letter-spacing: 1px;">
+                    <tr>
+                        <th class="ps-4 py-3">Customer ID</th>
+                        <th class="py-3">Full Name</th>
+                        <th class="py-3">Email Address</th>
+                        <th class="py-3">Phone Number</th>
+                        <th class="py-3">Registration Date</th>
+                        <th class="text-end pe-4 py-3" style="width: 160px;">Quick Actions</th>
+                    </tr>
+                </thead>
+                <tbody style="font-size: 0.85rem;">
+                    @if (!Model.Any())
+                    {
+                        <tr>
+                            <td colspan="6" class="text-center py-5 text-muted">
+                                <i class="bi bi-people fs-2 d-block mb-2"></i>
+                                No registered customers found.
+                            </td>
+                        </tr>
+                    }
+                    else
+                    {
+                        foreach (var customer in Model)
+                        {
+                            <tr>
+                                <td class="ps-4 fw-semibold text-muted">#USR-@customer.Id.ToString("D4")</td>
+                                <td class="fw-bold">@customer.FirstName @customer.LastName</td>
+                                <td>
+                                    <a href="mailto:@customer.Email" class="text-decoration-none text-dark hover-gold">
+                                        <i class="bi bi-envelope me-1 text-muted"></i> @customer.Email
+                                    </a>
+                                </td>
+                                <td>
+                                    @if (!string.IsNullOrEmpty(customer.Phone))
+                                    {
+                                        <a href="tel:@customer.Phone" class="text-decoration-none text-dark hover-gold">
+                                            <i class="bi bi-telephone me-1 text-muted"></i> @customer.Phone
+                                        </a>
+                                    }
+                                    else
+                                    {
+                                        <span class="text-muted font-italic">Not Provided</span>
+                                    }
+                                </td>
+                                <td>@customer.CreatedAt.ToString("dd MMM yyyy HH:mm")</td>
+                                <td class="text-end pe-4">
+                                    <a href="mailto:@customer.Email?subject=Seyara%20Customer%20Support" class="btn btn-outline-dark btn-sm rounded-0 text-uppercase fw-semibold" style="font-size: 0.75rem;">
+                                        <i class="bi bi-chat-left-text"></i> Email
+                                    </a>
+                                </td>
+                            </tr>
+                        }
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

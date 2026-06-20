@@ -1,0 +1,387 @@
+@model ProductDetailViewModel
+@{
+    ViewData["Title"] = Model.Product?.Name ?? "Perfume Details";
+    
+    // Dynamic size and pricing parameters for main product interactive display
+    decimal price = Model.Product?.Price ?? 999.00m;
+    decimal orig50 = price;
+    decimal sale50 = price;
+    decimal orig100 = price * 1.6m;
+    decimal sale100 = price * 1.6m;
+
+    if (Model.Product?.Id == 1) { orig50 = 1499; sale50 = 1199; orig100 = 2499; sale100 = 1999; }
+    else if (Model.Product?.Id == 2) { orig50 = 1399; sale50 = 1099; orig100 = 2299; sale100 = 1799; }
+    else if (Model.Product?.Id == 3) { orig50 = 1299; sale50 = 999;  orig100 = 2099; sale100 = 1599; }
+    else if (Model.Product?.Id == 4) { orig50 = 1599; sale50 = 1299; orig100 = 2699; sale100 = 2199; }
+    else if (Model.Product?.Id == 5) { orig50 = 1199; sale50 = 899;  orig100 = 1899; sale100 = 1399; }
+
+    int discount50 = (int)(((orig50 - sale50) / orig50) * 100);
+    int discount100 = (int)(((orig100 - sale100) / orig100) * 100);
+    
+    // Stock variables
+    int stock50 = 100;
+    int stock100 = 80;
+    if (Model.Product?.Id == 1) { stock50 = 120; stock100 = 85; }
+    else if (Model.Product?.Id == 2) { stock50 = 150; stock100 = 100; }
+    else if (Model.Product?.Id == 3) { stock50 = 90; stock100 = 60; }
+    else if (Model.Product?.Id == 4) { stock50 = 80; stock100 = 50; }
+    else if (Model.Product?.Id == 5) { stock50 = 200; stock100 = 120; }
+
+    // SKU generation
+    string code = Model.Product?.Slug.Replace("seyara-", "").Substring(0, Math.Min(3, Model.Product?.Slug.Length ?? 3)).ToUpper() ?? "PRD";
+    string sku50 = $"SEY-{code}-50";
+    string sku100 = $"SEY-{code}-100";
+
+    // Gallery preparation
+    var galleryImages = new List<string> { Model.Product?.ImageUrl ?? "/images/products/placeholder.jpg" };
+    if (Model.Product?.Id == 1)
+    {
+        galleryImages.Add("/images/products/azure-oud-2.jpg");
+    }
+}
+
+<!-- Breadcrumbs -->
+<div class="bg-light py-3 border-bottom">
+    <div class="container">
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb mb-0 text-uppercase small tracking-wider">
+                <li class="breadcrumb-item"><a asp-controller="Home" asp-action="Index" class="text-dark text-decoration-none">Home</a></li>
+                <li class="breadcrumb-item"><a asp-controller="Product" asp-action="Index" class="text-dark text-decoration-none">Shop</a></li>
+                <li class="breadcrumb-item active text-gold" aria-current="page">@Model.Product?.Name</li>
+            </ol>
+        </nav>
+    </div>
+</div>
+
+<div class="container py-5">
+    <div class="row g-5">
+        <!-- Gallery Column -->
+        <div class="col-md-6">
+            <div class="bg-white p-4 border border-gold-subtle text-center mb-3 d-flex align-items-center justify-content-center" style="min-height: 450px;">
+                <img id="main-product-image" src="@galleryImages[0]" alt="@Model.Product?.Name" class="img-fluid" style="max-height: 420px; object-fit: contain;">
+            </div>
+            
+            @if (galleryImages.Count > 1)
+            {
+                <div class="d-flex gap-2 justify-content-center mt-3">
+                    @for (int i = 0; i < galleryImages.Count; i++)
+                    {
+                        <img src="@galleryImages[i]" class="thumbnail-img @(i == 0 ? "active" : "")" alt="Thumbnail @i">
+                    }
+                </div>
+            }
+        </div>
+        
+        <!-- Details & Actions Column -->
+        <div class="col-md-6">
+            <div class="ps-md-3">
+                <div class="d-flex align-items-center gap-2 mb-2">
+                    <span class="badge badge-gold">@Model.Product?.ProductBadge</span>
+                    <span class="text-uppercase small tracking-widest text-muted">Extrait de Parfum</span>
+                </div>
+                
+                <h1 class="text-uppercase tracking-widest fw-bold text-dark mb-1">@Model.Product?.Name</h1>
+                
+                @if (!string.IsNullOrEmpty(Model.Product?.InspiredBy))
+                {
+                    <p class="text-gold italic small mb-3">@Model.Product.InspiredBy</p>
+                }
+                
+                <div class="d-flex align-items-center gap-3 mb-4">
+                    <div class="price-container">
+                        <span id="details-original-price" class="text-decoration-line-through text-muted me-2 fs-5">₹@orig50</span>
+                        <span id="details-sale-price" class="text-gold fw-bold fs-3">₹@sale50</span>
+                        <span id="details-discount-badge" class="badge badge-gold ms-2">@discount50% OFF</span>
+                    </div>
+                </div>
+
+                <div class="border-top border-bottom border-gold-subtle py-3 mb-4 fs-7 text-muted">
+                    <div class="row">
+                        <div class="col-6">
+                            <span class="d-block">Gender: <strong>@Model.Product?.GenderType</strong></span>
+                            <span class="d-block mt-1">Concentration: <strong>@Model.Product?.OilConcentration</strong></span>
+                        </div>
+                        <div class="col-6 border-start">
+                            <span class="d-block">Availability: <strong id="details-stock-status" class="text-success">@stock50 Left in Stock</strong></span>
+                            <span class="d-block mt-1">SKU: <strong id="details-sku">@sku50</strong></span>
+                        </div>
+                    </div>
+                </div>
+
+                <p class="text-muted mb-4" style="line-height: 1.7;">@Model.Product?.ShortDescription</p>
+
+                <!-- Interactive Form -->
+                <form asp-controller="Cart" asp-action="Add" method="post">
+                    <input type="hidden" name="productId" value="@Model.Product?.Id" />
+                    <input type="hidden" name="selectedVolume" id="pdp-selected-volume-input" value="50ml" />
+                    <input type="hidden" name="quantity" id="pdp-quantity-hidden" value="1" />
+
+                    <!-- Size badges -->
+                    <div class="mb-4">
+                        <span class="text-uppercase small tracking-wider fw-bold text-dark d-block mb-2">Select Volume</span>
+                        <div class="d-flex gap-2 pdp-size-options">
+                            <span class="size-badge active" 
+                                  data-size="50ml" 
+                                  data-orig="₹@orig50" 
+                                  data-sale="₹@sale50" 
+                                  data-discount="@discount50% OFF"
+                                  data-stock="@stock50 Left in Stock"
+                                  data-sku="@sku50">50ml</span>
+                            <span class="size-badge" 
+                                  data-size="100ml" 
+                                  data-orig="₹@orig100" 
+                                  data-sale="₹@sale100" 
+                                  data-discount="@discount100% OFF"
+                                  data-stock="@stock100 Left in Stock"
+                                  data-sku="@sku100">100ml</span>
+                        </div>
+                    </div>
+
+                    <!-- Quantity adjuster -->
+                    <div class="mb-4">
+                        <span class="text-uppercase small tracking-wider fw-bold text-dark d-block mb-2">Quantity</span>
+                        <div class="qty-selector">
+                            <button type="button" class="qty-btn" data-action="minus"><i class="bi bi-minus"></i></button>
+                            <input type="text" class="qty-input" value="1" readonly>
+                            <button type="button" class="qty-btn" data-action="plus"><i class="bi bi-plus"></i></button>
+                        </div>
+                    </div>
+
+                    <!-- Actions -->
+                    <div class="d-flex flex-column gap-2">
+                        <button type="submit" class="btn btn-dark w-100 py-3 text-uppercase tracking-widest fw-bold">Add to Shopping Bag</button>
+                        <button type="submit" class="btn btn-gold w-100 py-3 text-uppercase tracking-widest fw-bold">Buy It Now</button>
+                    </div>
+                </form>
+
+                <!-- Longevity / Sillage -->
+                <div class="row mt-5 border-top border-gold-subtle pt-4">
+                    <div class="col-6">
+                        <span class="small text-muted text-uppercase tracking-wider">Longevity (@Model.Product?.LongevityRating/10)</span>
+                        <div class="progress rounded-0 mt-1" style="height: 6px; background-color: #f0f0f0;">
+                            <div class="progress-bar bg-gold" style="width: @(Model.Product?.LongevityRating * 10)%;"></div>
+                        </div>
+                    </div>
+                    <div class="col-6">
+                        <span class="small text-muted text-uppercase tracking-wider">Sillage (@Model.Product?.SillageRating/10)</span>
+                        <div class="progress rounded-0 mt-1" style="height: 6px; background-color: #f0f0f0;">
+                            <div class="progress-bar bg-gold" style="width: @(Model.Product?.SillageRating * 10)%;"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Description & Notes Tabs -->
+    <div class="row mt-5 pt-5 border-top border-gold-subtle">
+        <div class="col-12">
+            <h3 class="text-uppercase tracking-widest fw-bold mb-4 text-center">The Scent Narrative</h3>
+            <div class="gold-divider mx-auto mb-5"></div>
+            
+            <div class="row g-5">
+                <div class="col-lg-6">
+                    <h5 class="text-uppercase tracking-wider fw-bold text-dark mb-3">Scent Profile</h5>
+                    <p class="text-muted" style="line-height: 1.8; text-align: justify;">@Model.Product?.FullDescription</p>
+                </div>
+                
+                <div class="col-lg-6">
+                    <h5 class="text-uppercase tracking-wider fw-bold text-dark mb-3">Fragrance Architecture</h5>
+                    
+                    <div class="row g-3">
+                        <div class="col-12">
+                            <div class="note-card">
+                                <span class="note-badge">Top Notes</span>
+                                <p class="text-dark fw-medium mb-1">@Model.Product?.NotesTop</p>
+                                <small class="text-muted d-block">The initial impact - fresh, uplifting notes that greet the senses first.</small>
+                            </div>
+                        </div>
+                        <div class="col-12">
+                            <div class="note-card">
+                                <span class="note-badge">Heart Notes</span>
+                                <p class="text-dark fw-medium mb-1">@Model.Product?.NotesHeart</p>
+                                <small class="text-muted d-block">The core narrative - rich, balancing elements defining the character.</small>
+                            </div>
+                        </div>
+                        <div class="col-12">
+                            <div class="note-card">
+                                <span class="note-badge">Base Notes</span>
+                                <p class="text-dark fw-medium mb-1">@Model.Product?.NotesBase</p>
+                                <small class="text-muted d-block">The memory - deep, warm grounding ingredients yielding intense longevity.</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Brand Commitment / Benefits -->
+    <div class="row mt-5 pt-5 border-top border-gold-subtle">
+        <div class="col-12 text-center mb-5">
+            <h3 class="text-uppercase tracking-widest fw-bold">Seyara Excellence</h3>
+            <div class="gold-divider mx-auto my-3"></div>
+        </div>
+        <div class="col-12">
+            <div class="row g-4 justify-content-center text-center">
+                <div class="col-6 col-md-4 col-lg-2">
+                    <div class="commitment-card p-4">
+                        <div class="icon-container fs-2"><i class="bi bi-droplet"></i></div>
+                        <h6 class="text-uppercase fw-bold small">30% Oil</h6>
+                        <p class="text-muted mb-0 small" style="font-size: 0.72rem;">Extrait de Parfum</p>
+                    </div>
+                </div>
+                <div class="col-6 col-md-4 col-lg-2">
+                    <div class="commitment-card p-4">
+                        <div class="icon-container fs-2"><i class="bi bi-hourglass-split"></i></div>
+                        <h6 class="text-uppercase fw-bold small">8-12H Scent</h6>
+                        <p class="text-muted mb-0 small" style="font-size: 0.72rem;">Extreme Longevity</p>
+                    </div>
+                </div>
+                <div class="col-6 col-md-4 col-lg-2">
+                    <div class="commitment-card p-4">
+                        <div class="icon-container fs-2"><i class="bi bi-heart"></i></div>
+                        <h6 class="text-uppercase fw-bold small">Cruelty Free</h6>
+                        <p class="text-muted mb-0 small" style="font-size: 0.72rem;">Ethically Sourced</p>
+                    </div>
+                </div>
+                <div class="col-6 col-md-4 col-lg-2">
+                    <div class="commitment-card p-4">
+                        <div class="icon-container fs-2"><i class="bi bi-shield-check"></i></div>
+                        <h6 class="text-uppercase fw-bold small">Premium quality</h6>
+                        <p class="text-muted mb-0 small" style="font-size: 0.72rem;">Natural Ingredients</p>
+                    </div>
+                </div>
+                <div class="col-6 col-md-4 col-lg-2">
+                    <div class="commitment-card p-4">
+                        <div class="icon-container fs-2"><i class="bi bi-gem"></i></div>
+                        <h6 class="text-uppercase fw-bold small">Artisan design</h6>
+                        <p class="text-muted mb-0 small" style="font-size: 0.72rem;">Luxury Bottle Craft</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Product FAQ Accordion -->
+    @if (ViewBag.Faqs != null)
+    {
+        var faqsList = ViewBag.Faqs as IEnumerable<FAQ>;
+        if (faqsList != null && faqsList.Any())
+        {
+            <div class="row mt-5 pt-5 border-top border-gold-subtle">
+                <div class="col-lg-8 mx-auto">
+                    <h3 class="text-uppercase tracking-widest fw-bold mb-4 text-center">Frequently Asked Questions</h3>
+                    <div class="gold-divider mx-auto mb-5"></div>
+                    
+                    <div class="accordion accordion-flush" id="pdpFaqAccordion">
+                        @{
+                            int index = 0;
+                            foreach (var faq in faqsList)
+                            {
+                                <div class="accordion-item">
+                                    <h2 class="accordion-header" id="heading-@index">
+                                        <button class="accordion-button @(index == 0 ? "" : "collapsed")" type="button" data-bs-toggle="collapse" data-bs-target="#collapse-@index" aria-expanded="@(index == 0 ? "true" : "false")" aria-controls="collapse-@index">
+                                            @faq.Question
+                                        </button>
+                                    </h2>
+                                    <div id="collapse-@index" class="accordion-collapse collapse @(index == 0 ? "show" : "")" aria-labelledby="heading-@index" data-bs-parent="#pdpFaqAccordion">
+                                        <div class="accordion-body">
+                                            @faq.Answer
+                                        </div>
+                                    </div>
+                                </div>
+                                index++;
+                            }
+                        }
+                    </div>
+                </div>
+            </div>
+        }
+    }
+
+    <!-- Related Products -->
+    @if (Model.RelatedProducts != null && Model.RelatedProducts.Any())
+    {
+        <div class="row mt-5 pt-5 border-top border-gold-subtle">
+            <div class="col-12 text-center mb-5">
+                <h3 class="text-uppercase tracking-widest fw-bold">Olfactory Complements</h3>
+                <div class="gold-divider mx-auto my-3"></div>
+            </div>
+            
+            <div class="col-12">
+                <div class="row g-4">
+                    @foreach (var related in Model.RelatedProducts)
+                    {
+                        decimal relPrice = related.Price;
+                        decimal relOrig50 = relPrice;
+                        decimal relSale50 = relPrice;
+                        decimal relOrig100 = relPrice * 1.6m;
+                        decimal relSale100 = relPrice * 1.6m;
+
+                        if (related.Id == 1) { relOrig50 = 1499; relSale50 = 1199; relOrig100 = 2499; relSale100 = 1999; }
+                        else if (related.Id == 2) { relOrig50 = 1399; relSale50 = 1099; relOrig100 = 2299; relSale100 = 1799; }
+                        else if (related.Id == 3) { relOrig50 = 1299; relSale50 = 999;  relOrig100 = 2099; relSale100 = 1599; }
+                        else if (related.Id == 4) { relOrig50 = 1599; relSale50 = 1299; relOrig100 = 2699; relSale100 = 2199; }
+                        else if (related.Id == 5) { relOrig50 = 1199; relSale50 = 899;  relOrig100 = 1899; relSale100 = 1399; }
+
+                        int relDiscount50 = (int)(((relOrig50 - relSale50) / relOrig50) * 100);
+                        int relDiscount100 = (int)(((relOrig100 - relSale100) / relOrig100) * 100);
+
+                        <div class="col-6 col-md-4 col-lg-3">
+                            <div class="card h-100 border-0 rounded-0 shadow-sm product-card text-center position-relative" id="product-card-@related.Id">
+                                <!-- Discount Badge -->
+                                <div class="card-badge-container">
+                                    <span class="badge badge-gold discount-badge">@relDiscount50% OFF</span>
+                                </div>
+
+                                <!-- Image -->
+                                <div class="bg-light p-3 position-relative overflow-hidden" style="height: 220px; display: flex; align-items: center; justify-content: center;">
+                                    <img src="@related.ImageUrl" class="img-fluid rounded-0" alt="@related.Name" onerror="this.onerror=null; this.src='/images/products/placeholder.jpg';">
+                                </div>
+
+                                <div class="card-body d-flex flex-column justify-content-between p-3">
+                                    <div>
+                                        <small class="text-uppercase text-muted d-block mb-1 tracking-wider" style="font-size: 0.65rem;">@related.InspiredBy</small>
+                                        <h6 class="card-title text-uppercase fw-bold mb-2" style="font-size: 0.82rem; letter-spacing: 0.05rem;">@related.Name</h6>
+                                        
+                                        <!-- Size selection toggles -->
+                                        <div class="d-flex justify-content-center gap-1 mb-2 size-options-container">
+                                            <span class="size-badge active" 
+                                                  data-size="50ml" 
+                                                  data-orig="₹@relOrig50" 
+                                                  data-sale="₹@relSale50" 
+                                                  data-discount="@relDiscount50% OFF">50ml</span>
+                                            <span class="size-badge" 
+                                                  data-size="100ml" 
+                                                  data-orig="₹@relOrig100" 
+                                                  data-sale="₹@relSale100" 
+                                                  data-discount="@relDiscount100% OFF">100ml</span>
+                                        </div>
+
+                                        <!-- Prices -->
+                                        <div class="price-container mb-3" style="font-size: 0.85rem;">
+                                            <span class="text-decoration-line-through text-muted me-2 orig-price-display">₹@relOrig50</span>
+                                            <span class="text-gold fw-bold sale-price-display">₹@relSale50</span>
+                                        </div>
+                                    </div>
+
+                                    <!-- Actions -->
+                                    <div class="d-flex flex-column gap-2 mt-auto">
+                                        <form asp-controller="Cart" asp-action="Add" method="post" class="add-to-cart-form m-0">
+                                            <input type="hidden" name="productId" value="@related.Id" />
+                                            <input type="hidden" name="quantity" value="1" />
+                                            <input type="hidden" name="selectedVolume" class="selected-volume-input" value="50ml" />
+                                            <button type="submit" class="btn btn-dark rounded-0 w-100 py-2 text-uppercase tracking-wider small fw-bold" style="font-size: 0.68rem;">Add to Bag</button>
+                                        </form>
+                                        <a asp-controller="Product" asp-action="Details" asp-route-id="@related.Id" class="btn btn-outline-dark rounded-0 w-100 py-2 text-uppercase tracking-wider small fw-bold" style="font-size: 0.68rem;">View Details</a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    }
+</div>

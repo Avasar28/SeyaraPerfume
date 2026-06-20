@@ -1,0 +1,158 @@
+@model Order
+@{
+    ViewData["Title"] = "Order Confirmation";
+}
+
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-8 text-center mb-5">
+            <div class="text-success mb-4" style="font-size: 5rem;">
+                <i class="bi bi-check-circle-fill"></i>
+            </div>
+            <small class="text-uppercase tracking-widest text-gold d-block mb-1">Thank You for Shopping</small>
+            <h1 class="text-uppercase tracking-widest fw-bold">Order Confirmed</h1>
+            <div class="gold-divider mx-auto my-3"></div>
+            
+            <p class="text-muted mt-3" style="font-size: 1.1rem; line-height: 1.8;">
+                Your order has been placed successfully. An email confirmation has been sent to your registered address.
+            </p>
+        </div>
+
+        <div class="col-lg-8">
+            <!-- Order Details Card -->
+            <div class="card bg-white border border-gold-subtle rounded-0 p-4 mb-4 shadow-sm">
+                <div class="border-bottom border-gold-subtle pb-3 mb-4 d-flex flex-column flex-sm-row justify-content-between align-items-sm-center">
+                    <div>
+                        <span class="text-uppercase text-muted small tracking-wide d-block">Order Number</span>
+                        <h5 class="text-uppercase fw-bold text-dark mb-0">@Model.OrderNumber</h5>
+                    </div>
+                    <div class="mt-2 mt-sm-0 text-sm-end">
+                        <span class="text-uppercase text-muted small tracking-wide d-block">Order Date</span>
+                        <h6 class="fw-semibold text-dark mb-0">@Model.OrderDate.ToString("MMMM dd, yyyy")</h6>
+                    </div>
+                </div>
+
+                <!-- Order timeline -->
+                <div class="mb-5">
+                    <span class="text-uppercase text-muted small tracking-wider fw-bold d-block mb-4">Delivery Status</span>
+                    <div class="d-flex justify-content-between align-items-center position-relative px-2">
+                        <!-- Connecting Line -->
+                        <div class="position-absolute bg-gold-subtle" style="height: 3px; top: 12px; left: 10%; right: 10%; z-index: 1;"></div>
+                        
+                        <div class="text-center position-relative" style="z-index: 2; width: 20%;">
+                            <div class="rounded-circle bg-gold text-white mx-auto d-flex align-items-center justify-content-center" style="width: 26px; height: 26px; font-size: 0.75rem;">
+                                <i class="bi bi-check"></i>
+                            </div>
+                            <span class="small d-block text-dark mt-2 fw-semibold" style="font-size: 0.68rem; letter-spacing: 0.02rem;">CONFIRMED</span>
+                        </div>
+                        <div class="text-center position-relative" style="z-index: 2; width: 20%;">
+                            <div class="rounded-circle bg-light text-muted border border-gold-subtle mx-auto d-flex align-items-center justify-content-center" style="width: 26px; height: 26px; font-size: 0.75rem;">
+                                2
+                            </div>
+                            <span class="small d-block text-muted mt-2" style="font-size: 0.68rem;">PACKED</span>
+                        </div>
+                        <div class="text-center position-relative" style="z-index: 2; width: 20%;">
+                            <div class="rounded-circle bg-light text-muted border border-gold-subtle mx-auto d-flex align-items-center justify-content-center" style="width: 26px; height: 26px; font-size: 0.75rem;">
+                                3
+                            </div>
+                            <span class="small d-block text-muted mt-2" style="font-size: 0.68rem;">SHIPPED</span>
+                        </div>
+                        <div class="text-center position-relative" style="z-index: 2; width: 20%;">
+                            <div class="rounded-circle bg-light text-muted border border-gold-subtle mx-auto d-flex align-items-center justify-content-center" style="width: 26px; height: 26px; font-size: 0.75rem;">
+                                4
+                            </div>
+                            <span class="small d-block text-muted mt-2" style="font-size: 0.68rem;">DELIVERED</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Shipping Summary -->
+                <div class="row g-4 border-top border-gold-subtle pt-4 mb-4">
+                    <div class="col-md-6">
+                        <span class="text-uppercase text-muted small tracking-wide d-block mb-2">Shipping Destination</span>
+                        <p class="text-dark small mb-0" style="line-height: 1.6;">
+                            @Model.ShippingAddress<br />
+                            @Model.City, @Model.PostalCode<br />
+                            @Model.Country
+                        </p>
+                    </div>
+                    <div class="col-md-6 border-start border-gold-subtle">
+                        <span class="text-uppercase text-muted small tracking-wide d-block mb-2">Transaction Details</span>
+                        <p class="text-dark small mb-0" style="line-height: 1.6;">
+                            Payment Method: <strong>@Model.PaymentMethod</strong><br />
+                            Payment Status: <span class="badge @(Model.PaymentStatus == "Paid" ? "bg-success text-white" : "bg-warning text-dark") rounded-0 font-weight-bold" style="font-size: 0.65rem;">@Model.PaymentStatus</span><br />
+                            Scent Carrier: <strong>Seyara Luxury Logistics</strong>
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Items Breakdown -->
+                <div class="border-top border-gold-subtle pt-4">
+                    <span class="text-uppercase text-muted small tracking-wider fw-bold d-block mb-3">Olfactory Cargo</span>
+                    <div class="table-responsive">
+                        <table class="table table-borderless align-middle mb-0">
+                            <tbody>
+                                @foreach (var item in Model.OrderDetails)
+                                {
+                                    <tr>
+                                        <td class="ps-0 py-2">
+                                            <div class="d-flex align-items-center gap-3">
+                                                <div class="bg-light p-1 border border-gold-subtle" style="width: 50px; height: 50px; display:flex; align-items:center; justify-content:center;">
+                                                    <img src="@item.Product?.ImageUrl" alt="@item.Product?.Name" class="img-fluid" onerror="this.onerror=null; this.src='/images/products/placeholder.jpg';" />
+                                                </div>
+                                                <div>
+                                                    <span class="d-block text-uppercase fw-bold text-dark" style="font-size: 0.8rem; letter-spacing: 0.02rem;">@item.Product?.Name</span>
+                                                    <small class="text-gold tracking-wider text-uppercase" style="font-size: 0.68rem;">@item.SelectedVolume</small>
+                                                </div>
+                                            </div>
+                                        </td>
+                                        <td class="text-center py-2 text-dark font-weight-semibold" style="font-size: 0.82rem;">× @item.Quantity</td>
+                                        <td class="text-end pe-0 py-2 fw-bold text-dark" style="font-size: 0.85rem;">₹@(item.UnitPrice * item.Quantity)</td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Summary calculations -->
+                <div class="border-top border-gold-subtle pt-3 mt-3 d-flex flex-column align-items-end">
+                    <div class="w-100 max-width-300" style="max-width: 320px;">
+                        <div class="d-flex justify-content-between mb-2 small text-muted">
+                            <span>Subtotal</span>
+                            <span>₹@Model.SubTotal</span>
+                        </div>
+                        @if (Model.CouponDiscount > 0)
+                        {
+                            <div class="d-flex justify-content-between mb-2 small text-success">
+                                <span>Discount</span>
+                                <span>- ₹@Model.CouponDiscount</span>
+                            </div>
+                        }
+                        <div class="d-flex justify-content-between mb-2 small text-muted">
+                            <span>Shipping</span>
+                            <span>@(Model.ShippingCharge == 0 ? "Complimentary" : "₹" + Model.ShippingCharge)</span>
+                        </div>
+                        <div class="d-flex justify-content-between fs-6 fw-bold border-top border-gold-subtle pt-2 text-dark">
+                            <span>Grand Total</span>
+                            <span class="text-gold">₹@Model.TotalAmount</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Back buttons -->
+            <div class="d-flex flex-column flex-sm-row justify-content-center gap-3">
+                <a asp-controller="Product" asp-action="Index" class="btn btn-dark rounded-0 px-4 py-3 text-uppercase tracking-wider">
+                    Continue Shopping
+                </a>
+                @if (Context.Session.GetInt32("CustomerId") != null)
+                {
+                    <a asp-controller="Account" asp-action="Profile" class="btn btn-outline-dark rounded-0 px-4 py-3 text-uppercase tracking-wider">
+                        Track My Orders
+                    </a>
+                }
+            </div>
+        </div>
+    </div>
+</div>

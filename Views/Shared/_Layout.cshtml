@@ -1,0 +1,193 @@
+@using Microsoft.AspNetCore.Http
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - SEYARA | Luxury Extrait Perfumes</title>
+    <meta name="description" content="Discover SEYARA luxury-inspired extrait perfumes. Long-lasting, crafted with 30% perfume oil, elegant glass design, and exceptional sillage." />
+    
+    <!-- Google Fonts: Montserrat -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+    
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    
+    <!-- Bootstrap 5 CSS -->
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    
+    <!-- Custom Seyara Luxury Style -->
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body>
+    <!-- Top Announcement Bar -->
+    <div class="announcement-bar py-2 text-center text-uppercase">
+        <span class="announce-text">Complimentary Shipping & Samples on All Orders | 30% Extrait de Parfum Concentration</span>
+    </div>
+
+    <!-- Main Navigation Header -->
+    <header class="sticky-top bg-white border-bottom">
+        <nav class="navbar navbar-expand-lg navbar-light py-3">
+            <div class="container py-1">
+                <!-- Hamburger menu for mobile -->
+                <button class="navbar-toggler border-0 p-0" type="button" data-bs-toggle="collapse" data-bs-target="#navbarContent" aria-controls="navbarContent" aria-expanded="false" aria-label="Toggle navigation">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+
+                <!-- Brand Logo -->
+                <a class="navbar-brand text-uppercase tracking-widest font-weight-bold" asp-area="" asp-controller="Home" asp-action="Index">
+                    <span class="brand-text">SEYARA</span>
+                </a>
+
+                <!-- Nav Links -->
+                <div class="collapse navbar-collapse" id="navbarContent">
+                    <ul class="navbar-nav mx-auto mb-2 mb-lg-0 text-uppercase tracking-wider">
+                        <li class="nav-item">
+                            <a class="nav-link" asp-area="" asp-controller="Home" asp-action="Index">Home</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" asp-area="" asp-controller="Product" asp-action="Index">Shop</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" asp-area="" asp-controller="Product" asp-action="Index" asp-route-categoryId="1">Men</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" asp-area="" asp-controller="Product" asp-action="Index" asp-route-categoryId="2">Women</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" asp-area="" asp-controller="Product" asp-action="Index" asp-route-categoryId="3">Unisex</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="#collections">Collections</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="#about">About</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="#contact">Contact</a>
+                        </li>
+                    </ul>
+                </div>
+
+                <!-- Utilities (Search, Account, Cart) -->
+                <div class="d-flex align-items-center gap-3 utility-icons">
+                    <a href="#" class="nav-link d-none d-sm-inline-block" title="Search"><i class="bi bi-search fs-5"></i></a>
+                    @if (Context.Session.GetInt32("CustomerId") != null)
+                    {
+                        <a asp-controller="Account" asp-action="Profile" class="nav-link d-flex align-items-center gap-1 text-gold text-decoration-none" title="My Account">
+                            <i class="bi bi-person-fill fs-5"></i>
+                            <span class="d-none d-lg-inline text-uppercase font-weight-semibold" style="font-size: 0.72rem; letter-spacing: 0.05rem;">@Context.Session.GetString("CustomerName")</span>
+                        </a>
+                        <a asp-controller="Account" asp-action="Logout" class="nav-link d-none d-md-inline-block small text-uppercase text-muted text-decoration-none" style="font-size: 0.7rem; padding-left: 0 !important;" title="Logout">Logout</a>
+                    }
+                    else
+                    {
+                        <a asp-controller="Account" asp-action="Login" class="nav-link d-flex align-items-center gap-1 text-decoration-none" title="Login">
+                            <i class="bi bi-person fs-5"></i>
+                            <span class="d-none d-lg-inline text-uppercase font-weight-semibold" style="font-size: 0.75rem; letter-spacing: 0.05rem;">Login</span>
+                        </a>
+                    }
+                    <a asp-controller="Cart" asp-action="Index" class="nav-link position-relative text-decoration-none" title="Shopping Cart">
+                        <i class="bi bi-bag fs-5"></i>
+                        <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-gold text-dark fs-xsmall">@(Context.Session.GetInt32("CartCount") ?? 0)</span>
+                    </a>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <!-- Main Container -->
+    <main role="main">
+        @RenderBody()
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-charcoal text-white pt-5 pb-4 border-top border-gold-subtle">
+        <div class="container">
+            <div class="row g-4 mb-4">
+                <!-- About Seyara -->
+                <div class="col-lg-3 col-md-6">
+                    <h5 class="text-uppercase tracking-widest text-gold mb-3 font-weight-bold">SEYARA</h5>
+                    <p class="text-muted small">Seyara crafts luxury-inspired extrait de perfumes with 30% concentration of natural perfume oils. Crafted for long-lasting performance and unmatched elegance.</p>
+                    <div class="d-flex gap-3 social-links mt-3">
+                        <a href="https://instagram.com" target="_blank" class="text-white-50"><i class="bi bi-instagram fs-5"></i></a>
+                        <a href="https://facebook.com" target="_blank" class="text-white-50"><i class="bi bi-facebook fs-5"></i></a>
+                        <a href="https://twitter.com" target="_blank" class="text-white-50"><i class="bi bi-twitter-x"></i></a>
+                    </div>
+                </div>
+
+                <!-- Quick Links -->
+                <div class="col-lg-2 col-md-6">
+                    <h6 class="text-uppercase tracking-wider text-gold mb-3">Quick Links</h6>
+                    <ul class="list-unstyled text-muted small footer-links">
+                        <li class="mb-2"><a asp-controller="Home" asp-action="Index" class="text-white-50 text-decoration-none">Home</a></li>
+                        <li class="mb-2"><a asp-controller="Product" asp-action="Index" class="text-white-50 text-decoration-none">Shop</a></li>
+                        <li class="mb-2"><a asp-controller="Product" asp-action="Index" asp-route-categoryId="1" class="text-white-50 text-decoration-none">Men</a></li>
+                        <li class="mb-2"><a asp-controller="Product" asp-action="Index" asp-route-categoryId="2" class="text-white-50 text-decoration-none">Women</a></li>
+                        <li class="mb-2"><a asp-controller="Product" asp-action="Index" asp-route-categoryId="3" class="text-white-50 text-decoration-none">Unisex</a></li>
+                        <li class="mb-2"><a href="#collections" class="text-white-50 text-decoration-none">Collections</a></li>
+                        <li class="mb-2"><a href="#about" class="text-white-50 text-decoration-none">About</a></li>
+                        <li class="mb-2"><a href="#contact" class="text-white-50 text-decoration-none">Contact</a></li>
+                    </ul>
+                </div>
+
+                <!-- Customer Care -->
+                <div class="col-lg-2 col-md-6">
+                    <h6 class="text-uppercase tracking-wider text-gold mb-3">Customer Care</h6>
+                    <ul class="list-unstyled text-muted small footer-links">
+                        <li class="mb-2"><a href="#" class="text-white-50 text-decoration-none">Shipping & Delivery</a></li>
+                        <li class="mb-2"><a href="#" class="text-white-50 text-decoration-none">Returns & Refunds</a></li>
+                        <li class="mb-2"><a href="#" class="text-white-50 text-decoration-none">FAQ</a></li>
+                        <li class="mb-2"><a href="#" class="text-white-50 text-decoration-none">Privacy Policy</a></li>
+                    </ul>
+                </div>
+
+                <!-- Contact Details -->
+                <div class="col-lg-2 col-md-6">
+                    <h6 class="text-uppercase tracking-wider text-gold mb-3" id="contact">Contact Details</h6>
+                    <ul class="list-unstyled text-muted small">
+                        <li class="mb-2 d-flex align-items-start gap-2">
+                            <i class="bi bi-geo-alt-fill text-gold mt-1"></i>
+                            <span class="text-white-50">Plot No 40, Omkar Society, Surat, Gujarat 395004</span>
+                        </li>
+                        <li class="mb-2 d-flex align-items-center gap-2">
+                            <i class="bi bi-telephone-fill text-gold"></i>
+                            <a href="tel:+917021664088" class="text-white-50 text-decoration-none">+91 70216 64088</a>
+                        </li>
+                        <li class="mb-2 d-flex align-items-center gap-2">
+                            <i class="bi bi-envelope-fill text-gold"></i>
+                            <a href="mailto:support@seyara.com" class="text-white-50 text-decoration-none">support@seyara.com</a>
+                        </li>
+                    </ul>
+                </div>
+
+                <!-- Newsletter -->
+                <div class="col-lg-3 col-md-6">
+                    <h6 class="text-uppercase tracking-wider text-gold mb-3">Newsletter</h6>
+                    <p class="text-white-50 small mb-3">Subscribe to receive launch announcements, private sales, and luxury fragrance updates.</p>
+                    <form class="d-flex gap-2">
+                        <input type="email" class="form-control bg-transparent border-white-30 text-white rounded-0" placeholder="Your email address" aria-label="Email Address" required>
+                        <button class="btn btn-gold text-dark text-uppercase px-3 font-weight-bold rounded-0" type="submit">Join</button>
+                    </form>
+                </div>
+            </div>
+            <hr class="border-white-10">
+            <div class="d-flex flex-column flex-md-row justify-content-between align-items-center text-white-50 small mt-3">
+                <p class="mb-0">&copy; @DateTime.UtcNow.Year SEYARA. All rights reserved.</p>
+                <div class="d-flex gap-3 mt-2 mt-md-0">
+                    <a href="#" class="text-white-50 text-decoration-none">Terms of Service</a>
+                    <a href="#" class="text-white-50 text-decoration-none">Sitemap</a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Scripts -->
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>
