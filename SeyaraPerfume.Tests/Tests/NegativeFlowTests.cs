@@ -47,12 +47,14 @@ namespace SeyaraPerfume.Tests.Tests
             string timestamp = DateTime.Now.ToString("yyyyMMddHHmmss");
             string testEmail = $"neg_empty_cart_{timestamp}@example.com";
             string testPassword = "Password123!";
+            // Generate unique 10-digit phone from ticks to avoid DB unique constraint violations
+            string uniquePhone = (DateTime.Now.Ticks % 9000000000L + 1000000000L).ToString();
 
             await Page.GotoAsync($"{BaseUrl}/Account/Register");
             await Page.Locator("#FirstName").FillAsync("EmptyCart");
             await Page.Locator("#LastName").FillAsync("User");
             await Page.Locator("#Email").FillAsync(testEmail);
-            await Page.Locator("#Phone").FillAsync("9876543210");
+            await Page.Locator("#Phone").FillAsync(uniquePhone);
             await Page.Locator("#Password").FillAsync(testPassword);
             await Page.Locator("#ConfirmPassword").FillAsync(testPassword);
             await Page.Locator("button:has-text('Create Account')").ClickAsync();
@@ -82,19 +84,17 @@ namespace SeyaraPerfume.Tests.Tests
 
             try
             {
-                // 2. Set stock to 0
-                await Db.SetStockQuantityAsync(1, "50ml", 0);
-
                 // Register customer
                 string timestamp = DateTime.Now.ToString("yyyyMMddHHmmss");
                 string testEmail = $"neg_stock_{timestamp}@example.com";
                 string testPassword = "Password123!";
+                string uniquePhone2 = (DateTime.Now.Ticks % 9000000000L + 1000000000L).ToString();
 
                 await Page.GotoAsync($"{BaseUrl}/Account/Register");
                 await Page.Locator("#FirstName").FillAsync("NoStock");
                 await Page.Locator("#LastName").FillAsync("User");
                 await Page.Locator("#Email").FillAsync(testEmail);
-                await Page.Locator("#Phone").FillAsync("9876543210");
+                await Page.Locator("#Phone").FillAsync(uniquePhone2);
                 await Page.Locator("#Password").FillAsync(testPassword);
                 await Page.Locator("#ConfirmPassword").FillAsync(testPassword);
                 await Page.Locator("button:has-text('Create Account')").ClickAsync();
@@ -102,11 +102,14 @@ namespace SeyaraPerfume.Tests.Tests
                 // Clear customer cart
                 await Db.ClearCartForUserAsync(testEmail);
 
-                // Open PDP for Azure Oud
+                // Open PDP for Azure Oud and add to bag while in stock
                 await Page.GotoAsync($"{BaseUrl}/Product/Details/1");
                 var pdp = new ProductDetailPage(Page);
                 await pdp.SelectVolumeAsync("50ml");
                 await pdp.ClickAddToShoppingBagAsync();
+
+                // 2. Set stock to 0 after it is in the cart
+                await Db.SetStockQuantityAsync(1, "50ml", 0);
 
                 // Cart Page -> Proceed to Checkout
                 var cartPage = new CartPage(Page, BaseUrl);
@@ -122,16 +125,16 @@ namespace SeyaraPerfume.Tests.Tests
                     city: "Mumbai",
                     state: "Maharashtra",
                     postalCode: "400001",
-                    phone: "9876543210"
+                    phone: uniquePhone2
                 );
-                await Page.Locator("input[name='Phone']").FillAsync("9876543210");
+                await Page.Locator("input[name='Phone']").FillAsync(uniquePhone2);
                 await checkoutPage.SelectPaymentMethodAsync("COD");
                 await checkoutPage.ClickPlaceOrderAsync();
 
                 // Verify order cannot be placed (shows error message)
                 var errorAlert = Page.Locator(".alert-danger");
                 await Assertions.Expect(errorAlert).ToBeVisibleAsync();
-                await Assertions.Expect(errorAlert).ToContainTextAsync("conflicted with the CHECK constraint");
+                await Assertions.Expect(errorAlert).ToContainTextAsync("is out of stock");
 
                 // Verify stock did not go negative (should remain 0)
                 int currentStock = await Db.GetStockQuantityAsync(1, "50ml");
@@ -155,12 +158,13 @@ namespace SeyaraPerfume.Tests.Tests
             string timestamp = DateTime.Now.ToString("yyyyMMddHHmmss");
             string testEmail = $"neg_duplicate_{timestamp}@example.com";
             string testPassword = "Password123!";
+            string uniquePhone3 = (DateTime.Now.Ticks % 9000000000L + 1000000000L).ToString();
 
             await Page.GotoAsync($"{BaseUrl}/Account/Register");
             await Page.Locator("#FirstName").FillAsync("Duplicate");
             await Page.Locator("#LastName").FillAsync("User");
             await Page.Locator("#Email").FillAsync(testEmail);
-            await Page.Locator("#Phone").FillAsync("9876543210");
+            await Page.Locator("#Phone").FillAsync(uniquePhone3);
             await Page.Locator("#Password").FillAsync(testPassword);
             await Page.Locator("#ConfirmPassword").FillAsync(testPassword);
             await Page.Locator("button:has-text('Create Account')").ClickAsync();
@@ -183,9 +187,9 @@ namespace SeyaraPerfume.Tests.Tests
                 city: "Mumbai",
                 state: "Maharashtra",
                 postalCode: "400001",
-                phone: "9876543210"
+                phone: uniquePhone3
             );
-            await Page.Locator("input[name='Phone']").FillAsync("9876543210");
+            await Page.Locator("input[name='Phone']").FillAsync(uniquePhone3);
             await checkoutPage.SelectPaymentMethodAsync("COD");
             await checkoutPage.ClickPlaceOrderAsync();
 
@@ -210,9 +214,9 @@ namespace SeyaraPerfume.Tests.Tests
                 city: "Mumbai",
                 state: "Maharashtra",
                 postalCode: "400001",
-                phone: "9876543210"
+                phone: uniquePhone3
             );
-            await Page.Locator("input[name='Phone']").FillAsync("9876543210");
+            await Page.Locator("input[name='Phone']").FillAsync(uniquePhone3);
             await checkoutPage.SelectPaymentMethodAsync("COD");
             await checkoutPage.ClickPlaceOrderAsync();
 
@@ -240,12 +244,13 @@ namespace SeyaraPerfume.Tests.Tests
             string timestamp = DateTime.Now.ToString("yyyyMMddHHmmss");
             string testEmail = $"neg_cancel_{timestamp}@example.com";
             string testPassword = "Password123!";
+            string uniquePhone4 = (DateTime.Now.Ticks % 9000000000L + 1000000000L).ToString();
 
             await Page.GotoAsync($"{BaseUrl}/Account/Register");
             await Page.Locator("#FirstName").FillAsync("Cancel");
             await Page.Locator("#LastName").FillAsync("User");
             await Page.Locator("#Email").FillAsync(testEmail);
-            await Page.Locator("#Phone").FillAsync("9876543210");
+            await Page.Locator("#Phone").FillAsync(uniquePhone4);
             await Page.Locator("#Password").FillAsync(testPassword);
             await Page.Locator("#ConfirmPassword").FillAsync(testPassword);
             await Page.Locator("button:has-text('Create Account')").ClickAsync();
@@ -271,9 +276,9 @@ namespace SeyaraPerfume.Tests.Tests
                 city: "Mumbai",
                 state: "Maharashtra",
                 postalCode: "400001",
-                phone: "9876543210"
+                phone: uniquePhone4
             );
-            await Page.Locator("input[name='Phone']").FillAsync("9876543210");
+            await Page.Locator("input[name='Phone']").FillAsync(uniquePhone4);
             await checkoutPage.SelectPaymentMethodAsync("COD");
             await checkoutPage.ClickPlaceOrderAsync();
 

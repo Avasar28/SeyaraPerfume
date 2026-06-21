@@ -154,6 +154,7 @@ CREATE TABLE Orders (
     SubTotal DECIMAL(18,2) NOT NULL,
     CouponDiscount DECIMAL(18,2) NOT NULL DEFAULT 0,
     ShippingCharge DECIMAL(18,2) NOT NULL DEFAULT 0,
+    TaxAmount DECIMAL(18,2) NOT NULL DEFAULT 0,
     TotalAmount DECIMAL(18,2) NOT NULL,
     Status NVARCHAR(50) NOT NULL DEFAULT 'Pending', -- 'Pending', 'Processing', 'Shipped', 'Delivered', 'Cancelled'
     PaymentStatus NVARCHAR(50) NOT NULL DEFAULT 'Pending', -- 'Pending', 'Paid', 'Failed', 'Refunded'
@@ -164,6 +165,11 @@ CREATE TABLE Orders (
     PostalCode NVARCHAR(20) NOT NULL,
     Country NVARCHAR(100) NOT NULL DEFAULT 'India',
     PaymentMethod NVARCHAR(100) NOT NULL DEFAULT 'COD',
+    TransactionId NVARCHAR(150) NULL,
+    RazorpayOrderId NVARCHAR(100) NULL,
+    RazorpayPaymentId NVARCHAR(100) NULL,
+    RazorpaySignature NVARCHAR(255) NULL,
+    PaymentDate DATETIME NULL,
     CreatedDate DATETIME NOT NULL DEFAULT GETDATE(),
     UpdatedDate DATETIME NOT NULL DEFAULT GETDATE(),
     CONSTRAINT FK_Orders_Customers FOREIGN KEY (CustomerId) REFERENCES Customers(CustomerId) ON DELETE NO ACTION
@@ -265,5 +271,59 @@ BEGIN
     ALTER TABLE ProductSizes
     ADD CONSTRAINT CK_ProductSizes_StockQuantity
     CHECK (StockQuantity >= 0);
+END
+GO
+
+-- =============================================
+-- 19. SiteSettings Table (Admin-configurable key-value store)
+-- =============================================
+IF NOT EXISTS (SELECT * FROM sys.objects WHERE object_id = OBJECT_ID(N'SiteSettings') AND type = N'U')
+BEGIN
+    CREATE TABLE SiteSettings (
+        SettingId    INT IDENTITY(1,1) PRIMARY KEY,
+        SettingKey   NVARCHAR(100) NOT NULL UNIQUE,
+        SettingValue NVARCHAR(MAX) NULL,
+        SettingGroup NVARCHAR(50)  NOT NULL DEFAULT 'General',
+        UpdatedDate  DATETIME      NOT NULL DEFAULT GETDATE()
+    );
+
+    -- Seed default values
+    INSERT INTO SiteSettings (SettingKey, SettingValue, SettingGroup) VALUES
+    -- Branding
+    ('BrandName',               'Seyara',                                          'Branding'),
+    ('LogoUrl',                 '',                                                 'Branding'),
+    ('FaviconUrl',              '',                                                 'Branding'),
+    -- Contact & Social
+    ('ContactEmail',            'support@seyaraperfume.com',                        'Contact'),
+    ('ContactPhone',            '+91 70216 64088',                                  'Contact'),
+    ('WhatsAppNumber',          '+91 70216 64088',                                  'Contact'),
+    ('BusinessAddress',         'Plot No 40, Omkar Society, Surat, Gujarat 395004', 'Contact'),
+    ('InstagramUrl',            'https://instagram.com',                            'Contact'),
+    ('FacebookUrl',             'https://facebook.com',                             'Contact'),
+    ('TwitterUrl',              'https://twitter.com',                              'Contact'),
+    ('YouTubeUrl',              '',                                                 'Contact'),
+    -- Payment
+    ('RazorpayKeyId',           '',                                                 'Payment'),
+    ('RazorpayKeySecret',       '',                                                 'Payment'),
+    ('IsCodEnabled',            'true',                                             'Payment'),
+    -- Email / SMTP
+    ('SmtpHost',                'smtp.gmail.com',                                   'Email'),
+    ('SmtpPort',                '587',                                              'Email'),
+    ('SmtpUsername',            '',                                                 'Email'),
+    ('SmtpPassword',            '',                                                 'Email'),
+    ('SmtpFromEmail',           'noreply@seyaraperfume.com',                        'Email'),
+    ('SmtpFromName',            'Seyara Perfume',                                   'Email'),
+    ('AdminEmail',              'admin@seyaraperfume.com',                          'Email'),
+    ('SmtpEnableSsl',           'true',                                             'Email'),
+    -- Shipping & Tax
+    ('ShippingCharge',          '100.00',                                           'Shipping'),
+    ('FreeShippingMinAmount',   '1000.00',                                          'Shipping'),
+    ('TaxPercentage',           '18.00',                                            'Shipping'),
+    ('DeliveryEstimateMessage', 'Delivery in 3-5 business days',                    'Shipping'),
+    ('LowStockThreshold',       '20',                                               'Shipping'),
+    -- Content
+    ('HomeBannerTitle',         'The Art of Luxury Scent',                          'Content'),
+    ('HomeBannerSubtitle',      'Complimentary Shipping & Samples on All Orders | 30% Extrait de Parfum Concentration', 'Content'),
+    ('FooterTagline',           'Seyara crafts luxury-inspired extrait de parfum with 30% concentration of natural perfume oils.', 'Content');
 END
 GO

@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using SeyaraPerfume.Models;
@@ -8,6 +9,7 @@ using System.Threading.Tasks;
 namespace SeyaraPerfume.Areas.Admin.Controllers;
 
 [Area("Admin")]
+[Authorize(Roles = "Admin")]
 public class SupportController : Controller
 {
     private readonly ISystemRepository _systemRepository;
@@ -22,11 +24,6 @@ public class SupportController : Controller
     [HttpGet]
     public async Task<IActionResult> Index()
     {
-        if (string.IsNullOrEmpty(HttpContext.Session.GetString("AdminUser")))
-        {
-            return RedirectToAction("Login", "Account");
-        }
-
         try { ViewBag.Categories = await _categoryRepository.GetAllAsync(); } catch { ViewBag.Categories = new System.Collections.Generic.List<Category>(); }
         ViewBag.Coupons = await _systemRepository.GetAllCouponsAsync();
         ViewBag.Banners = await _systemRepository.GetAllBannersAsync();
@@ -42,11 +39,6 @@ public class SupportController : Controller
     [HttpPost]
     public async Task<IActionResult> CreateCategory(string categoryName, string? description, string? imageUrl)
     {
-        if (string.IsNullOrEmpty(HttpContext.Session.GetString("AdminUser")))
-        {
-            return RedirectToAction("Login", "Account");
-        }
-
         if (!string.IsNullOrWhiteSpace(categoryName))
         {
             var cat = new Category
@@ -71,11 +63,6 @@ public class SupportController : Controller
     [HttpPost]
     public async Task<IActionResult> DeleteCategory(int id)
     {
-        if (string.IsNullOrEmpty(HttpContext.Session.GetString("AdminUser")))
-        {
-            return RedirectToAction("Login", "Account");
-        }
-
         try
         {
             await _categoryRepository.DeleteAsync(id);
@@ -94,11 +81,6 @@ public class SupportController : Controller
     [HttpPost]
     public async Task<IActionResult> CreateCoupon(Coupon model)
     {
-        if (string.IsNullOrEmpty(HttpContext.Session.GetString("AdminUser")))
-        {
-            return RedirectToAction("Login", "Account");
-        }
-
         if (ModelState.IsValid)
         {
             model.CouponCode = model.CouponCode.ToUpper();
@@ -118,11 +100,6 @@ public class SupportController : Controller
     [HttpPost]
     public async Task<IActionResult> DeleteCoupon(int id)
     {
-        if (string.IsNullOrEmpty(HttpContext.Session.GetString("AdminUser")))
-        {
-            return RedirectToAction("Login", "Account");
-        }
-
         var success = await _systemRepository.DeleteCouponAsync(id);
         if (success)
         {
@@ -141,11 +118,6 @@ public class SupportController : Controller
     [HttpPost]
     public async Task<IActionResult> CreateBanner(Banner model)
     {
-        if (string.IsNullOrEmpty(HttpContext.Session.GetString("AdminUser")))
-        {
-            return RedirectToAction("Login", "Account");
-        }
-
         var success = await _systemRepository.AddBannerAsync(model);
         if (success)
         {
@@ -161,11 +133,6 @@ public class SupportController : Controller
     [HttpPost]
     public async Task<IActionResult> DeleteBanner(int id)
     {
-        if (string.IsNullOrEmpty(HttpContext.Session.GetString("AdminUser")))
-        {
-            return RedirectToAction("Login", "Account");
-        }
-
         var success = await _systemRepository.DeleteBannerAsync(id);
         if (success)
         {
@@ -184,11 +151,6 @@ public class SupportController : Controller
     [HttpPost]
     public async Task<IActionResult> CreateFaq(FAQ model)
     {
-        if (string.IsNullOrEmpty(HttpContext.Session.GetString("AdminUser")))
-        {
-            return RedirectToAction("Login", "Account");
-        }
-
         var success = await _systemRepository.AddFaqAsync(model);
         if (success)
         {
@@ -204,11 +166,6 @@ public class SupportController : Controller
     [HttpPost]
     public async Task<IActionResult> DeleteFaq(int id)
     {
-        if (string.IsNullOrEmpty(HttpContext.Session.GetString("AdminUser")))
-        {
-            return RedirectToAction("Login", "Account");
-        }
-
         var success = await _systemRepository.DeleteFaqAsync(id);
         if (success)
         {
@@ -227,11 +184,6 @@ public class SupportController : Controller
     [HttpPost]
     public async Task<IActionResult> MarkInquiryReplied(int id)
     {
-        if (string.IsNullOrEmpty(HttpContext.Session.GetString("AdminUser")))
-        {
-            return RedirectToAction("Login", "Account");
-        }
-
         var success = await _systemRepository.MarkAsRepliedAsync(id);
         if (success)
         {
@@ -247,11 +199,6 @@ public class SupportController : Controller
     [HttpPost]
     public async Task<IActionResult> DeleteInquiry(int id)
     {
-        if (string.IsNullOrEmpty(HttpContext.Session.GetString("AdminUser")))
-        {
-            return RedirectToAction("Login", "Account");
-        }
-
         var success = await _systemRepository.DeleteInquiryAsync(id);
         if (success)
         {
@@ -261,6 +208,32 @@ public class SupportController : Controller
         {
             TempData["SupportError"] = "Failed to delete inquiry.";
         }
+        return RedirectToAction(nameof(Index));
+    }
+
+    // =============================================
+    // PAYMENT SETTINGS
+    // =============================================
+    [HttpPost]
+    public IActionResult ToggleCod(bool enable)
+    {
+        SeyaraPerfume.Helpers.PaymentSettings.IsCodEnabled = enable;
+        TempData["SupportSuccess"] = $"Cash on Delivery has been {(enable ? "Enabled" : "Disabled")}.";
+        return RedirectToAction(nameof(Index));
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public IActionResult UpdateStoreSettings(decimal shippingCharge, decimal freeShippingMinAmount, bool isCodEnabled, decimal taxPercentage, string deliveryEstimateMessage, int lowStockThreshold)
+    {
+        SeyaraPerfume.Helpers.StoreSettings.ShippingCharge = shippingCharge;
+        SeyaraPerfume.Helpers.StoreSettings.FreeShippingMinAmount = freeShippingMinAmount;
+        SeyaraPerfume.Helpers.StoreSettings.IsCodEnabled = isCodEnabled;
+        SeyaraPerfume.Helpers.StoreSettings.TaxPercentage = taxPercentage;
+        SeyaraPerfume.Helpers.StoreSettings.DeliveryEstimateMessage = deliveryEstimateMessage ?? string.Empty;
+        SeyaraPerfume.Helpers.StoreSettings.LowStockThreshold = lowStockThreshold;
+
+        TempData["SupportSuccess"] = "Store settings updated successfully!";
         return RedirectToAction(nameof(Index));
     }
 }

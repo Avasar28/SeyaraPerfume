@@ -92,18 +92,22 @@ public class CartController : Controller
             }
         }
 
-        decimal shipping = subtotal > 1000 || subtotal == 0 ? 0 : 100.00m; // Complimentary shipping above 1000
-        decimal grandTotal = Math.Max(0, subtotal - discount + shipping);
+        decimal taxAmount = subtotal > 0 ? Math.Round((subtotal - discount) * (SeyaraPerfume.Helpers.StoreSettings.TaxPercentage / 100), 2) : 0;
+        decimal shipping = (subtotal - discount) >= SeyaraPerfume.Helpers.StoreSettings.FreeShippingMinAmount || subtotal == 0 ? 0 : SeyaraPerfume.Helpers.StoreSettings.ShippingCharge;
+        decimal grandTotal = Math.Max(0, subtotal - discount + shipping + taxAmount);
 
         var viewModel = new CartViewModel
         {
             Items = items,
-            TotalAmount = grandTotal
+            TotalAmount = grandTotal,
+            TaxAmount = taxAmount
         };
 
         ViewBag.SubTotal = subtotal;
         ViewBag.CouponDiscount = discount;
         ViewBag.ShippingCharge = shipping;
+        ViewBag.TaxAmount = taxAmount;
+        ViewBag.TaxPercentage = SeyaraPerfume.Helpers.StoreSettings.TaxPercentage;
         ViewBag.ActiveCoupon = activeCoupon;
 
         await UpdateCartCountSession(customerId);

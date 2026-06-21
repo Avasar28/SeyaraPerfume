@@ -5,24 +5,41 @@
     {
         @foreach (var product in Model)
         {
-            // Dynamic size and pricing parameters for interactive display
-            decimal orig50 = product.Price;
-            decimal sale50 = product.Price;
-            decimal orig100 = product.Price * 1.6m;
-            decimal sale100 = product.Price * 1.6m;
+            // Dynamic size and pricing parameters for interactive display from database
+            decimal orig50 = product.OriginalPrice50 > 0 ? product.OriginalPrice50 : product.Price50;
+            decimal sale50 = product.Price50;
+            decimal orig100 = product.OriginalPrice100 > 0 ? product.OriginalPrice100 : product.Price100;
+            decimal sale100 = product.Price100;
+            int stock50 = product.Stock50;
+            int stock100 = product.Stock100;
 
-            if (product.Id == 1) { orig50 = 1499; sale50 = 1199; orig100 = 2499; sale100 = 1999; }
-            else if (product.Id == 2) { orig50 = 1399; sale50 = 1099; orig100 = 2299; sale100 = 1799; }
-            else if (product.Id == 3) { orig50 = 1299; sale50 = 999;  orig100 = 2099; sale100 = 1599; }
-            else if (product.Id == 4) { orig50 = 1599; sale50 = 1299; orig100 = 2699; sale100 = 2199; }
-            else if (product.Id == 5) { orig50 = 1199; sale50 = 899;  orig100 = 1899; sale100 = 1399; }
+            if (sale50 == 0)
+            {
+                sale50 = product.Price;
+                orig50 = product.Price * 1.25m;
+                stock50 = product.StockQuantity;
+            }
+            if (sale100 == 0)
+            {
+                sale100 = product.Price * 1.6m;
+                orig100 = sale100 * 1.25m;
+                stock100 = product.StockQuantity > 2 ? product.StockQuantity - 2 : 80;
+            }
 
-            int discount50 = (int)(((orig50 - sale50) / orig50) * 100);
-            int discount100 = (int)(((orig100 - sale100) / orig100) * 100);
+            int discount50 = orig50 > 0 ? (int)(((orig50 - sale50) / orig50) * 100) : 0;
+            int discount100 = orig100 > 0 ? (int)(((orig100 - sale100) / orig100) * 100) : 0;
 
             <div class="col-6 col-md-4 col-lg-3">
                 <div class="card h-100 border-0 rounded-0 shadow-sm product-card text-center position-relative" id="product-card-@product.Id">
                     
+                    @if (stock50 <= 0 && stock100 <= 0)
+                    {
+                        <!-- Out of Stock Overlay -->
+                        <div class="position-absolute top-0 start-0 w-100 h-100 bg-white bg-opacity-75 d-flex align-items-center justify-content-center" style="z-index: 3;">
+                            <span class="badge bg-danger rounded-0 text-uppercase tracking-wider py-2 px-3 fw-bold" style="font-size: 0.85rem; letter-spacing: 0.05rem;">Out of Stock</span>
+                        </div>
+                    }
+
                     <!-- Discount Badge -->
                     <div class="card-badge-container">
                         <span class="badge badge-gold discount-badge">@discount50% OFF</span>
@@ -47,12 +64,14 @@
                                       data-size="50ml" 
                                       data-orig="₹@orig50" 
                                       data-sale="₹@sale50" 
-                                      data-discount="@discount50% OFF">50ml</span>
+                                      data-discount="@discount50% OFF"
+                                      data-stock="@stock50">50ml</span>
                                 <span class="size-badge" 
                                       data-size="100ml" 
                                       data-orig="₹@orig100" 
                                       data-sale="₹@sale100" 
-                                      data-discount="@discount100% OFF">100ml</span>
+                                      data-discount="@discount100% OFF"
+                                      data-stock="@stock100">100ml</span>
                             </div>
 
                             <!-- Price Display -->
@@ -69,7 +88,7 @@
                                 <input type="hidden" name="productId" value="@product.Id" />
                                 <input type="hidden" name="quantity" value="1" />
                                 <input type="hidden" name="selectedVolume" class="selected-volume-input" value="50ml" />
-                                <button type="submit" class="btn btn-dark rounded-0 w-100 py-2 text-uppercase tracking-wider small fw-bold" style="font-size: 0.7rem;">Add to Bag</button>
+                                <button type="submit" class="btn btn-dark rounded-0 w-100 py-2 text-uppercase tracking-wider small fw-bold" style="font-size: 0.7rem;" @(stock50 <= 0 ? "disabled" : "")>@(stock50 <= 0 ? "Out of Stock" : "Add to Bag")</button>
                             </form>
                             <a asp-controller="Product" asp-action="Details" asp-route-id="@product.Id" class="btn btn-outline-dark rounded-0 w-100 py-2 text-uppercase tracking-wider small fw-bold" style="font-size: 0.7rem;">View Details</a>
                         </div>

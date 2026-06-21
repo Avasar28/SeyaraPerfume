@@ -23,7 +23,9 @@ namespace SeyaraPerfume.Tests.Tests
             await Page.Locator("#FirstName").FillAsync("Test");
             await Page.Locator("#LastName").FillAsync("User");
             await Page.Locator("#Email").FillAsync(testEmail);
-            await Page.Locator("#Phone").FillAsync("9876543210");
+            // Unique 10-digit phone to avoid DB unique constraint violations
+            string uniquePhone = (DateTime.Now.Ticks % 9000000000L + 1000000000L).ToString();
+            await Page.Locator("#Phone").FillAsync(uniquePhone);
             await Page.Locator("#Password").FillAsync(testPassword);
             await Page.Locator("#ConfirmPassword").FillAsync(testPassword);
             await Page.Locator("button:has-text('Create Account')").ClickAsync();
@@ -72,7 +74,7 @@ namespace SeyaraPerfume.Tests.Tests
             );
             
             // Check if phone or email is missing
-            await Page.Locator("input[name='Phone']").FillAsync("9876543210");
+            await Page.Locator("input[name='Phone']").FillAsync(uniquePhone);
             await checkoutPage.SelectPaymentMethodAsync("COD");
 
             // 9. Click Place Order

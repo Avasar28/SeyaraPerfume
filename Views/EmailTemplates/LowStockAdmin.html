@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <title>Low Stock Alert - Seyara Admin</title>
+    <style>
+        body { font-family: 'Montserrat', 'Helvetica Neue', Helvetica, Arial, sans-serif; background-color: #fcfbfa; color: #2d2d2d; margin: 0; padding: 0; }
+        .email-container { max-width: 600px; margin: 40px auto; background-color: #ffffff; border: 1px solid #e5dfd5; }
+        .header { background-color: #b82525; padding: 30px; text-align: center; border-bottom: 3px solid #c5a880; }
+        .header h1 { color: #ffffff; margin: 0; font-size: 28px; letter-spacing: 4px; font-weight: 300; text-transform: uppercase; }
+        .content { padding: 40px 30px; line-height: 1.8; font-size: 15px; }
+        .content h2 { font-size: 20px; font-weight: 600; text-transform: uppercase; letter-spacing: 1px; margin-top: 0; margin-bottom: 20px; color: #b82525; }
+        .info-table { width: 100%; border-collapse: collapse; margin: 20px 0; }
+        .info-table th, .info-table td { border: 1px solid #e5dfd5; padding: 12px; text-align: left; }
+        .info-table th { background-color: #f9f9f9; font-weight: bold; width: 40%; }
+        .button-container { text-align: center; margin: 30px 0; }
+        .btn { background-color: #111111; color: #c5a880 !important; text-decoration: none; padding: 12px 30px; font-size: 14px; font-weight: bold; text-transform: uppercase; letter-spacing: 2px; border: 1px solid #c5a880; display: inline-block; }
+        .footer { background-color: #1e1e1e; padding: 20px; text-align: center; color: #999999; font-size: 12px; border-top: 1px solid #c5a880; }
+        .footer p { margin: 5px 0; }
+    </style>
+</head>
+<body>
+    <div class="email-container">
+        <div class="header">
+            <h1>LOW STOCK ALERT</h1>
+        </div>
+        <div class="content">
+            <h2>Inventory Threshold Breached</h2>
+            <p>Hello Admin,</p>
+            <p>The following product variant has fallen below the configured low stock threshold. Please arrange for a restock to avoid losing potential sales.</p>
+            <table class="info-table">
+                <tr>
+                    <th>Product Name</th>
+                    <td>{ProductName}</td>
+                </tr>
+                <tr>
+                    <th>Size/Volume</th>
+                    <td>{SizeName}</td>
+                </tr>
+                <tr>
+                    <th>Current Stock</th>
+                    <td style="color: #b82525; font-weight: bold;">{StockQuantity} units left</td>
+                </tr>
+            </table>
+            <div class="button-container">
+                <a href="https://seyaraperfume.com/Admin/Product" class="btn">Update Inventory</a>
+            </div>
+            <p>Warmest regards,<br><strong>Seyara Perfume Automated System</strong></p>
+        </div>
+        <div class="footer">
+            <p>&copy; 2026 Seyara Perfume. All rights reserved.</p>
+            <p>Admin Portal &bull; Inventory Monitoring</p>
+        </div>
+    </div>
+</body>
+</html>

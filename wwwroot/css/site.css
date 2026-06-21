@@ -608,3 +608,50 @@ body {
 .fs-7 {
     font-size: 0.82rem !important;
 }
+
+/* Contact Page Custom Classes */
+.gold-accent-line {
+    height: 2px;
+    width: 50px;
+    background-color: var(--color-gold);
+}
+.contact-info-card {
+    transition: all 0.3s ease;
+}
+.contact-info-card:hover {
+    border-color: var(--color-gold) !important;
+}
+.info-icon-wrapper {
+    width: 40px;
+    height: 40px;
+    background-color: rgba(200, 153, 75, 0.1);
+    font-size: 1.2rem;
+    flex-shrink: 0;
+}
+.social-icon-btn {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    color: rgba(255, 255, 255, 0.7);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.3s ease;
+    text-decoration: none;
+}
+.social-icon-btn:hover {
+    border-color: var(--color-gold);
+    color: var(--color-gold);
+    background-color: rgba(200, 153, 75, 0.1);
+}
+.focus-gold:focus {
+    border-color: var(--color-gold) !important;
+    box-shadow: none !important;
+}
+.bg-gold-light {
+    background-color: rgba(200, 153, 75, 0.1) !important;
+}
+.btn-luxury {
+    letter-spacing: 0.2rem !important;
+}

@@ -177,6 +177,7 @@ CREATE TABLE Orders (
     SubTotal DECIMAL(18,2) NOT NULL,
     CouponDiscount DECIMAL(18,2) NOT NULL DEFAULT 0,
     ShippingCharge DECIMAL(18,2) NOT NULL DEFAULT 0,
+    TaxAmount DECIMAL(18,2) NOT NULL DEFAULT 0,
     TotalAmount DECIMAL(18,2) NOT NULL,
     Status NVARCHAR(50) NOT NULL DEFAULT 'Pending', -- 'Pending', 'Processing', 'Shipped', 'Delivered', 'Cancelled'
     PaymentStatus NVARCHAR(50) NOT NULL DEFAULT 'Pending', -- 'Pending', 'Paid', 'Failed', 'Refunded'
@@ -187,6 +188,11 @@ CREATE TABLE Orders (
     PostalCode NVARCHAR(20) NOT NULL,
     Country NVARCHAR(100) NOT NULL DEFAULT 'India',
     PaymentMethod NVARCHAR(100) NOT NULL DEFAULT 'COD',
+    TransactionId NVARCHAR(150) NULL,
+    RazorpayOrderId NVARCHAR(100) NULL,
+    RazorpayPaymentId NVARCHAR(100) NULL,
+    RazorpaySignature NVARCHAR(255) NULL,
+    PaymentDate DATETIME NULL,
     CreatedDate DATETIME NOT NULL DEFAULT GETDATE(),
     UpdatedDate DATETIME NOT NULL DEFAULT GETDATE(),
     CONSTRAINT FK_Orders_Customers FOREIGN KEY (CustomerId) REFERENCES Customers(CustomerId) ON DELETE NO ACTION
@@ -985,7 +991,7 @@ CREATE OR ALTER PROCEDURE sp_GetOrderById
     @Id INT
 AS
 BEGIN
-    SELECT OrderId AS Id, CustomerId AS UserId, OrderNumber, OrderDate, SubTotal, CouponDiscount, ShippingCharge, TotalAmount, Status, PaymentStatus, PaymentMethod, ShippingAddress, City, PostalCode, Country
+    SELECT OrderId AS Id, CustomerId AS UserId, OrderNumber, OrderDate, SubTotal, CouponDiscount, ShippingCharge, TaxAmount, TotalAmount, Status, PaymentStatus, PaymentMethod, ShippingAddress, City, PostalCode, Country, TransactionId, RazorpayOrderId, RazorpayPaymentId, RazorpaySignature, PaymentDate
     FROM Orders WHERE OrderId = @Id;
 END;
 GO
@@ -994,7 +1000,7 @@ CREATE OR ALTER PROCEDURE sp_GetOrdersByUserId
     @UserId INT
 AS
 BEGIN
-    SELECT OrderId AS Id, CustomerId AS UserId, OrderNumber, OrderDate, SubTotal, CouponDiscount, ShippingCharge, TotalAmount, Status, PaymentStatus, PaymentMethod, ShippingAddress, City, PostalCode, Country
+    SELECT OrderId AS Id, CustomerId AS UserId, OrderNumber, OrderDate, SubTotal, CouponDiscount, ShippingCharge, TaxAmount, TotalAmount, Status, PaymentStatus, PaymentMethod, ShippingAddress, City, PostalCode, Country, TransactionId, RazorpayOrderId, RazorpayPaymentId, RazorpaySignature, PaymentDate
     FROM Orders WHERE CustomerId = @UserId ORDER BY OrderDate DESC;
 END;
 GO
@@ -1002,25 +1008,45 @@ GO
 CREATE OR ALTER PROCEDURE sp_GetAllOrders
 AS
 BEGIN
-    SELECT OrderId AS Id, CustomerId AS UserId, OrderNumber, OrderDate, SubTotal, CouponDiscount, ShippingCharge, TotalAmount, Status, PaymentStatus, PaymentMethod, ShippingAddress, City, PostalCode, Country
+    SELECT OrderId AS Id, CustomerId AS UserId, OrderNumber, OrderDate, SubTotal, CouponDiscount, ShippingCharge, TaxAmount, TotalAmount, Status, PaymentStatus, PaymentMethod, ShippingAddress, City, PostalCode, Country, TransactionId, RazorpayOrderId, RazorpayPaymentId, RazorpaySignature, PaymentDate
     FROM Orders ORDER BY OrderDate DESC;
 END;
 GO
 
 CREATE OR ALTER PROCEDURE sp_CreateOrder
     @UserId INT,
-    @OrderNumber NVARCHAR(100),
+    @SubTotal DECIMAL(18,2),
+    @CouponDiscount DECIMAL(18,2),
+    @ShippingCharge DECIMAL(18,2),
+    @TaxAmount DECIMAL(18,2),
     @TotalAmount DECIMAL(18,2),
     @ShippingAddress NVARCHAR(255),
     @City NVARCHAR(100),
     @PostalCode NVARCHAR(20),
-    @Country NVARCHAR(100)
+    @Country NVARCHAR(100),
+    @PaymentMethod NVARCHAR(100),
+    @Status NVARCHAR(50),
+    @PaymentStatus NVARCHAR(50)
 AS
 BEGIN
-    INSERT INTO Orders (CustomerId, OrderNumber, OrderDate, SubTotal, CouponDiscount, ShippingCharge, TotalAmount, Status, PaymentStatus, ShippingAddress, City, PostalCode, Country, PaymentMethod)
-    VALUES (@UserId, @OrderNumber, GETDATE(), @TotalAmount, 0, 0, @TotalAmount, 'Pending', 'Pending', @ShippingAddress, @City, @PostalCode, @Country, 'COD');
+    DECLARE @Today NVARCHAR(8) = CONVERT(NVARCHAR(8), GETDATE(), 112);
+    DECLARE @Prefix NVARCHAR(50) = 'SEYARA-' + @Today + '-';
+    DECLARE @NextNo INT;
+    DECLARE @OrderNumber NVARCHAR(100);
+
+    -- Find the max sequential order number for today
+    SELECT @NextNo = ISNULL(MAX(CAST(RIGHT(OrderNumber, 4) AS INT)), 0) + 1
+    FROM Orders WITH (UPDLOCK, HOLDLOCK)
+    WHERE OrderNumber LIKE @Prefix + '%';
+
+    SET @OrderNumber = @Prefix + RIGHT('0000' + CAST(@NextNo AS NVARCHAR(10)), 4);
+
+    INSERT INTO Orders (CustomerId, OrderNumber, OrderDate, SubTotal, CouponDiscount, ShippingCharge, TaxAmount, TotalAmount, Status, PaymentStatus, ShippingAddress, City, PostalCode, Country, PaymentMethod)
+    VALUES (@UserId, @OrderNumber, GETDATE(), @SubTotal, @CouponDiscount, @ShippingCharge, @TaxAmount, @TotalAmount, @Status, @PaymentStatus, @ShippingAddress, @City, @PostalCode, @Country, @PaymentMethod);
     
-    SELECT SCOPE_IDENTITY() AS NewId;
+    DECLARE @OrderId INT = SCOPE_IDENTITY();
+
+    SELECT @OrderId AS NewId, @OrderNumber AS OrderNumber;
 END;
 GO
 

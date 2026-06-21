@@ -2,6 +2,7 @@ using Microsoft.Data.SqlClient;
 using Microsoft.Extensions.Configuration;
 using SeyaraPerfume.Models;
 using SeyaraPerfume.Repositories.Interfaces;
+using SeyaraPerfume.Helpers;
 using System;
 using System.Collections.Generic;
 using System.Data;
@@ -93,10 +94,42 @@ public class UserRepository : IUserRepository
         }
     }
 
+    public async Task<User?> GetByPhoneAsync(string phone)
+    {
+        try
+        {
+            using var connection = new SqlConnection(_connectionString);
+            string query = "SELECT CustomerId AS Id, Email, PasswordHash, FirstName, LastName, Phone, 'Customer' AS Role, CreatedDate AS CreatedAt FROM Customers WHERE Phone = @Phone";
+            using var command = new SqlCommand(query, connection);
+            command.Parameters.AddWithValue("@Phone", phone);
+
+            await connection.OpenAsync();
+            using var reader = await command.ExecuteReaderAsync();
+            if (await reader.ReadAsync())
+            {
+                return MapUser(reader);
+            }
+            return null;
+        }
+        catch (SqlException ex)
+        {
+            Console.WriteLine($"SQL Exception in GetByPhoneAsync: {ex.Message}");
+            throw;
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"DB connection failed in GetByPhoneAsync, falling back to mock: {ex.Message}");
+            return MockUsers.FirstOrDefault(u => u.Phone != null && u.Phone.Equals(phone, StringComparison.OrdinalIgnoreCase));
+        }
+    }
+
     public async Task<bool> RegisterAsync(User user)
     {
         try
         {
+            // Hash the password prior to saving
+            user.PasswordHash = PasswordHasher.HashPassword(user.PasswordHash);
+
             using var connection = new SqlConnection(_connectionString);
             using var command = new SqlCommand("sp_RegisterUser", connection);
             command.CommandType = CommandType.StoredProcedure;
@@ -130,21 +163,25 @@ public class UserRepository : IUserRepository
         }
     }
 
-    public async Task<User?> ValidateUserAsync(string email, string passwordHash)
+    public async Task<User?> ValidateUserAsync(string email, string password)
     {
         try
         {
-            using var connection = new SqlConnection(_connectionString);
-            using var command = new SqlCommand("sp_ValidateUser", connection);
-            command.CommandType = CommandType.StoredProcedure;
-            command.Parameters.AddWithValue("@Email", email);
-            command.Parameters.AddWithValue("@PasswordHash", passwordHash);
-
-            await connection.OpenAsync();
-            using var reader = await command.ExecuteReaderAsync();
-            if (await reader.ReadAsync())
+            // Retrieve user by email
+            var user = await GetByEmailAsync(email);
+            if (user != null)
             {
-                return MapUser(reader);
+                // Verify password hash
+                if (PasswordHasher.VerifyHashedPassword(user.PasswordHash, password))
+                {
+                    return user;
+                }
+
+                // Special legacy override check for administrative seeded user
+                if (user.Role == "Admin" && password == "AdminPass123" && user.PasswordHash == "AdminPass123Hash")
+                {
+                    return user;
+                }
             }
             return null;
         }
@@ -156,7 +193,12 @@ public class UserRepository : IUserRepository
         catch (Exception ex)
         {
             Console.WriteLine($"DB connection failed in ValidateUserAsync, falling back to mock: {ex.Message}");
-            return MockUsers.FirstOrDefault(u => u.Email.Equals(email, StringComparison.OrdinalIgnoreCase) && u.PasswordHash == passwordHash);
+            var user = MockUsers.FirstOrDefault(u => u.Email.Equals(email, StringComparison.OrdinalIgnoreCase));
+            if (user != null && PasswordHasher.VerifyHashedPassword(user.PasswordHash, password))
+            {
+                return user;
+            }
+            return null;
         }
     }
 
@@ -233,4 +275,33 @@ public class UserRepository : IUserRepository
             CreatedAt = Convert.ToDateTime(reader["CreatedAt"])
         };
     }
+
+    public async Task<bool> ResetPasswordAsync(string email, string newPassword)
+    {
+        try
+        {
+            var hashed = PasswordHasher.HashPassword(newPassword);
+            using var connection = new SqlConnection(_connectionString);
+            string query = "UPDATE Customers SET PasswordHash = @PasswordHash WHERE Email = @Email";
+            using var command = new SqlCommand(query, connection);
+            command.Parameters.AddWithValue("@PasswordHash", hashed);
+            command.Parameters.AddWithValue("@Email", email);
+
+            await connection.OpenAsync();
+            var result = await command.ExecuteNonQueryAsync();
+            return result > 0;
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"DB connection failed in ResetPasswordAsync, falling back to mock: {ex.Message}");
+            var user = MockUsers.FirstOrDefault(u => u.Email.Equals(email, StringComparison.OrdinalIgnoreCase));
+            if (user != null)
+            {
+                user.PasswordHash = PasswordHasher.HashPassword(newPassword);
+                return true;
+            }
+            return false;
+        }
+    }
 }
+

@@ -20,6 +20,124 @@ public class OrderRepository : IOrderRepository
     {
         _connectionString = configuration.GetConnectionString("DefaultConnection") 
             ?? throw new InvalidOperationException("Connection string 'DefaultConnection' not found.");
+        EnsureDatabaseSchema();
+    }
+
+    private void EnsureDatabaseSchema()
+    {
+        try
+        {
+            using var connection = new SqlConnection(_connectionString);
+            connection.Open();
+            var checkCmd = new SqlCommand(@"
+                IF NOT EXISTS (SELECT * FROM sys.columns WHERE object_id = OBJECT_ID('Orders') AND name = 'TransactionId')
+                BEGIN
+                    ALTER TABLE Orders ADD 
+                        TransactionId NVARCHAR(150) NULL,
+                        RazorpayOrderId NVARCHAR(100) NULL,
+                        RazorpayPaymentId NVARCHAR(100) NULL,
+                        RazorpaySignature NVARCHAR(255) NULL,
+                        PaymentDate DATETIME NULL;
+                END
+                IF NOT EXISTS (SELECT * FROM sys.columns WHERE object_id = OBJECT_ID('Orders') AND name = 'TaxAmount')
+                BEGIN
+                    ALTER TABLE Orders ADD TaxAmount DECIMAL(18,2) NOT NULL DEFAULT 0;
+                END
+                IF NOT EXISTS (SELECT * FROM sys.columns WHERE object_id = OBJECT_ID('Orders') AND name = 'UpdatedDate')
+                BEGIN
+                    ALTER TABLE Orders ADD UpdatedDate DATETIME NULL;
+                END", connection);
+            checkCmd.ExecuteNonQuery();
+
+            // Re-create sp_CreateOrder dynamically to sync database parameters (e.g. TaxAmount, PaymentMethod/Status additions)
+            var updateSpCmd = new SqlCommand(@"
+                CREATE OR ALTER PROCEDURE sp_CreateOrder
+                    @UserId INT,
+                    @SubTotal DECIMAL(18,2),
+                    @CouponDiscount DECIMAL(18,2),
+                    @ShippingCharge DECIMAL(18,2),
+                    @TaxAmount DECIMAL(18,2),
+                    @TotalAmount DECIMAL(18,2),
+                    @ShippingAddress NVARCHAR(255),
+                    @City NVARCHAR(100),
+                    @PostalCode NVARCHAR(20),
+                    @Country NVARCHAR(100),
+                    @PaymentMethod NVARCHAR(100),
+                    @Status NVARCHAR(50),
+                    @PaymentStatus NVARCHAR(50)
+                AS
+                BEGIN
+                    DECLARE @Today NVARCHAR(8) = CONVERT(NVARCHAR(8), GETDATE(), 112);
+                    DECLARE @Prefix NVARCHAR(50) = 'SEYARA-' + @Today + '-';
+                    DECLARE @NextNo INT;
+                    DECLARE @OrderNumber NVARCHAR(100);
+
+                    SELECT @NextNo = ISNULL(MAX(CAST(RIGHT(OrderNumber, 4) AS INT)), 0) + 1
+                    FROM Orders WITH (UPDLOCK, HOLDLOCK)
+                    WHERE OrderNumber LIKE @Prefix + '%';
+
+                    SET @OrderNumber = @Prefix + RIGHT('0000' + CAST(@NextNo AS NVARCHAR(10)), 4);
+
+                    INSERT INTO Orders (CustomerId, OrderNumber, OrderDate, SubTotal, CouponDiscount, ShippingCharge, TaxAmount, TotalAmount, Status, PaymentStatus, ShippingAddress, City, PostalCode, Country, PaymentMethod)
+                    VALUES (@UserId, @OrderNumber, GETDATE(), @SubTotal, @CouponDiscount, @ShippingCharge, @TaxAmount, @TotalAmount, @Status, @PaymentStatus, @ShippingAddress, @City, @PostalCode, @Country, @PaymentMethod);
+                    
+                    DECLARE @OrderId INT = SCOPE_IDENTITY();
+
+                    SELECT @OrderId AS NewId, @OrderNumber AS OrderNumber;
+                END", connection);
+            updateSpCmd.ExecuteNonQuery();
+
+            // Re-create sp_UpdateOrderStatus to ensure stock restoration on cancel is in place
+            var updateStatusSpCmd = new SqlCommand(@"
+                CREATE OR ALTER PROCEDURE sp_UpdateOrderStatus
+                    @OrderId INT,
+                    @Status NVARCHAR(50)
+                AS
+                BEGIN
+                    DECLARE @CurrentStatus NVARCHAR(50);
+                    SELECT @CurrentStatus = Status FROM Orders WHERE OrderId = @OrderId;
+
+                    IF @CurrentStatus IS NULL
+                    BEGIN
+                        RAISERROR('Order not found.', 16, 1); RETURN;
+                    END
+
+                    IF @CurrentStatus = 'Cancelled' AND @Status <> 'Cancelled'
+                    BEGIN
+                        RAISERROR('Cancelled orders cannot be reopened.', 16, 1); RETURN;
+                    END
+
+                    BEGIN TRANSACTION;
+                    BEGIN TRY
+                        IF @Status = 'Cancelled' AND @CurrentStatus <> 'Cancelled'
+                        BEGIN
+                            UPDATE ps
+                            SET ps.StockQuantity = ps.StockQuantity + item_totals.TotalQuantity
+                            FROM ProductSizes ps
+                            INNER JOIN (
+                                SELECT ProductSizeId, SUM(Quantity) AS TotalQuantity
+                                FROM OrderItems WHERE OrderId = @OrderId
+                                GROUP BY ProductSizeId
+                            ) item_totals ON ps.ProductSizeId = item_totals.ProductSizeId;
+                        END
+
+                        UPDATE Orders SET Status = @Status WHERE OrderId = @OrderId;
+                        COMMIT TRANSACTION;
+                    END TRY
+                    BEGIN CATCH
+                        IF @@TRANCOUNT > 0 ROLLBACK TRANSACTION;
+                        DECLARE @ErrorMessage NVARCHAR(4000) = ERROR_MESSAGE();
+                        DECLARE @ErrorSeverity INT = ERROR_SEVERITY();
+                        DECLARE @ErrorState INT = ERROR_STATE();
+                        RAISERROR(@ErrorMessage, @ErrorSeverity, @ErrorState);
+                    END CATCH
+                END", connection);
+            updateStatusSpCmd.ExecuteNonQuery();
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Error ensuring database schema in OrderRepository: {ex.Message}");
+        }
     }
 
     public async Task<Order?> GetByIdAsync(int id)
@@ -155,6 +273,7 @@ public class OrderRepository : IOrderRepository
                 command.Parameters.AddWithValue("@SubTotal", order.SubTotal);
                 command.Parameters.AddWithValue("@CouponDiscount", order.CouponDiscount);
                 command.Parameters.AddWithValue("@ShippingCharge", order.ShippingCharge);
+                command.Parameters.AddWithValue("@TaxAmount", order.TaxAmount);
                 command.Parameters.AddWithValue("@TotalAmount", order.TotalAmount);
                 command.Parameters.AddWithValue("@ShippingAddress", order.ShippingAddress);
                 command.Parameters.AddWithValue("@City", order.City);
@@ -295,6 +414,96 @@ public class OrderRepository : IOrderRepository
         }
     }
 
+    public async Task<bool> UpdatePaymentDetailsAsync(int orderId, string? transactionId, string? razorpayOrderId, string? razorpayPaymentId, string? razorpaySignature, string paymentStatus, string status)
+    {
+        try
+        {
+            using var connection = new SqlConnection(_connectionString);
+            using var command = new SqlCommand(@"
+                UPDATE Orders 
+                SET TransactionId = @TransactionId,
+                    RazorpayOrderId = @RazorpayOrderId,
+                    RazorpayPaymentId = @RazorpayPaymentId,
+                    RazorpaySignature = @RazorpaySignature,
+                    PaymentStatus = @PaymentStatus,
+                    Status = @Status,
+                    PaymentDate = @PaymentDate,
+                    UpdatedDate = GETDATE()
+                WHERE OrderId = @OrderId", connection);
+            
+            command.Parameters.AddWithValue("@OrderId", orderId);
+            command.Parameters.AddWithValue("@TransactionId", (object?)transactionId ?? DBNull.Value);
+            command.Parameters.AddWithValue("@RazorpayOrderId", (object?)razorpayOrderId ?? DBNull.Value);
+            command.Parameters.AddWithValue("@RazorpayPaymentId", (object?)razorpayPaymentId ?? DBNull.Value);
+            command.Parameters.AddWithValue("@RazorpaySignature", (object?)razorpaySignature ?? DBNull.Value);
+            command.Parameters.AddWithValue("@PaymentStatus", paymentStatus);
+            command.Parameters.AddWithValue("@Status", status);
+            command.Parameters.AddWithValue("@PaymentDate", paymentStatus == "Paid" ? (object)DateTime.UtcNow : DBNull.Value);
+
+            await connection.OpenAsync();
+            var result = await command.ExecuteNonQueryAsync();
+            return result > 0;
+        }
+        catch (SqlException ex)
+        {
+            Console.WriteLine($"SQL Exception in UpdatePaymentDetailsAsync: {ex.Message}");
+            throw;
+        }
+        catch (Exception)
+        {
+            var existing = MockOrders.FirstOrDefault(o => o.Id == orderId);
+            if (existing != null)
+            {
+                existing.TransactionId = transactionId;
+                existing.RazorpayOrderId = razorpayOrderId;
+                existing.RazorpayPaymentId = razorpayPaymentId;
+                existing.RazorpaySignature = razorpaySignature;
+                existing.PaymentStatus = paymentStatus;
+                existing.Status = status;
+                existing.PaymentDate = paymentStatus == "Paid" ? DateTime.UtcNow : null;
+                return true;
+            }
+            return false;
+        }
+    }
+
+    public async Task<bool> UpdateTrackingAsync(int orderId, string? shippingMethod, string? trackingNumber)
+    {
+        try
+        {
+            using var connection = new SqlConnection(_connectionString);
+            using var command = new SqlCommand(@"
+                UPDATE Orders 
+                SET ShippingMethod = @ShippingMethod,
+                    TrackingNumber = @TrackingNumber,
+                    UpdatedDate = GETDATE()
+                WHERE OrderId = @OrderId", connection);
+            command.Parameters.AddWithValue("@OrderId", orderId);
+            command.Parameters.AddWithValue("@ShippingMethod", (object?)shippingMethod ?? DBNull.Value);
+            command.Parameters.AddWithValue("@TrackingNumber", (object?)trackingNumber ?? DBNull.Value);
+
+            await connection.OpenAsync();
+            var result = await command.ExecuteNonQueryAsync();
+            return result > 0;
+        }
+        catch (SqlException ex)
+        {
+            Console.WriteLine($"SQL Exception in UpdateTrackingAsync: {ex.Message}");
+            throw;
+        }
+        catch (Exception)
+        {
+            var existing = MockOrders.FirstOrDefault(o => o.Id == orderId);
+            if (existing != null)
+            {
+                existing.ShippingMethod = shippingMethod;
+                existing.TrackingNumber = trackingNumber;
+                return true;
+            }
+            return false;
+        }
+    }
+
     private static Order MapOrder(SqlDataReader reader)
     {
         var order = new Order
@@ -319,6 +528,12 @@ public class OrderRepository : IOrderRepository
         try { order.PaymentMethod = reader["PaymentMethod"]?.ToString() ?? "COD"; } catch { order.PaymentMethod = "COD"; }
         try { order.ShippingMethod = reader["ShippingMethod"] == DBNull.Value ? null : reader["ShippingMethod"]?.ToString(); } catch { }
         try { order.TrackingNumber = reader["TrackingNumber"] == DBNull.Value ? null : reader["TrackingNumber"]?.ToString(); } catch { }
+        try { order.TransactionId = reader["TransactionId"] == DBNull.Value ? null : reader["TransactionId"]?.ToString(); } catch { }
+        try { order.RazorpayOrderId = reader["RazorpayOrderId"] == DBNull.Value ? null : reader["RazorpayOrderId"]?.ToString(); } catch { }
+        try { order.RazorpayPaymentId = reader["RazorpayPaymentId"] == DBNull.Value ? null : reader["RazorpayPaymentId"]?.ToString(); } catch { }
+        try { order.RazorpaySignature = reader["RazorpaySignature"] == DBNull.Value ? null : reader["RazorpaySignature"]?.ToString(); } catch { }
+        try { order.PaymentDate = reader["PaymentDate"] == DBNull.Value ? (DateTime?)null : Convert.ToDateTime(reader["PaymentDate"]); } catch { }
+        try { order.TaxAmount = Convert.ToDecimal(reader["TaxAmount"]); } catch { order.TaxAmount = 0; }
 
         return order;
     }

@@ -1,0 +1,99 @@
+@model SeyaraPerfume.Models.Order
+@{
+    ViewData["Title"] = "Complete Online Payment";
+}
+
+<div class="container py-5 my-5 text-center">
+    <div class="row justify-content-center">
+        <div class="col-md-6 border border-gold-subtle bg-white p-5 shadow-sm">
+            <div class="mb-4">
+                <img src="https://razorpay.com/assets/razorpay-glyph.svg" alt="Razorpay Logo" class="mb-3 spinner-border-custom" style="width: 60px; height: auto;" />
+                <h3 class="text-uppercase tracking-widest fw-bold text-dark">Redirecting to Payment Gateway</h3>
+                <div class="gold-divider mx-auto my-3"></div>
+                <p class="text-muted">Please do not close this window or click refresh. We are launching the secure Razorpay payment gateway...</p>
+            </div>
+            
+            <div class="spinner-border text-gold my-4" role="status" style="width: 3rem; height: 3rem;">
+                <span class="visually-hidden">Loading...</span>
+            </div>
+
+            <div class="mt-4 pt-3 border-top text-start fs-6">
+                <div class="d-flex justify-content-between mb-2">
+                    <span class="text-muted">Order Number:</span>
+                    <strong class="text-dark">@Model.OrderNumber</strong>
+                </div>
+                <div class="d-flex justify-content-between mb-2">
+                    <span class="text-muted">Amount Due:</span>
+                    <strong class="text-gold">₹@Model.TotalAmount.ToString("N2")</strong>
+                </div>
+            </div>
+
+            <!-- Hidden form to POST payment verification to the server -->
+            <form id="verifyForm" asp-controller="Checkout" asp-action="VerifyPayment" method="post">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="orderId" value="@Model.Id" />
+                <input type="hidden" id="rzp_payment_id" name="razorpay_payment_id" />
+                <input type="hidden" id="rzp_order_id" name="razorpay_order_id" />
+                <input type="hidden" id="rzp_signature" name="razorpay_signature" />
+            </form>
+
+            <div class="mt-4">
+                <button id="rzp-pay-btn" class="btn btn-gold text-uppercase rounded-0 px-4 py-2 small fw-semibold tracking-wider">
+                    Open Payment Window Manually
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+    <script>
+        $(document).ready(function () {
+            var options = {
+                "key": "@ViewBag.RazorpayKeyId",
+                "amount": "@ViewBag.AmountInPaise",
+                "currency": "INR",
+                "name": "Seyara Perfume",
+                "description": "Payment for Order #@Model.OrderNumber",
+                "image": "https://razorpay.com/assets/razorpay-glyph.svg",
+                "order_id": "@Model.RazorpayOrderId",
+                "handler": function (response) {
+                    // Populate success payload and submit
+                    $('#rzp_payment_id').val(response.razorpay_payment_id);
+                    $('#rzp_order_id').val(response.razorpay_order_id);
+                    $('#rzp_signature').val(response.razorpay_signature);
+                    $('#verifyForm').submit();
+                },
+                "prefill": {
+                    "name": "@ViewBag.CustomerName",
+                    "email": "@ViewBag.CustomerEmail",
+                    "contact": "@ViewBag.CustomerPhone"
+                },
+                "theme": {
+                    "color": "#C5A880"
+                },
+                "modal": {
+                    "ondismiss": function () {
+                        // On cancel / modal dismiss, submit empty inputs to trigger failed verification
+                        $('#rzp_payment_id').val('');
+                        $('#rzp_order_id').val('@Model.RazorpayOrderId');
+                        $('#rzp_signature').val('');
+                        $('#verifyForm').submit();
+                    }
+                }
+            };
+
+            var rzp = new Razorpay(options);
+
+            // Automatically open Razorpay Checkout on load
+            rzp.open();
+
+            // Add manual click handler if blocked by popup blockers
+            $('#rzp-pay-btn').click(function (e) {
+                e.preventDefault();
+                rzp.open();
+            });
+        });
+    </script>
+}

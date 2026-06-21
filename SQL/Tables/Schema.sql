@@ -59,12 +59,23 @@ CREATE TABLE Orders (
     UserId INT NOT NULL,
     OrderNumber NVARCHAR(100) NOT NULL UNIQUE,
     OrderDate DATETIME NOT NULL DEFAULT GETDATE(),
+    SubTotal DECIMAL(18,2) NOT NULL DEFAULT 0,
+    CouponDiscount DECIMAL(18,2) NOT NULL DEFAULT 0,
+    ShippingCharge DECIMAL(18,2) NOT NULL DEFAULT 0,
+    TaxAmount DECIMAL(18,2) NOT NULL DEFAULT 0,
     TotalAmount DECIMAL(18,2) NOT NULL,
     Status NVARCHAR(50) NOT NULL DEFAULT 'Pending',
     ShippingAddress NVARCHAR(255) NOT NULL,
     City NVARCHAR(100) NOT NULL,
     PostalCode NVARCHAR(20) NOT NULL,
     Country NVARCHAR(100) NOT NULL DEFAULT 'India',
+    PaymentMethod NVARCHAR(100) NOT NULL DEFAULT 'COD',
+    PaymentStatus NVARCHAR(50) NOT NULL DEFAULT 'Pending',
+    TransactionId NVARCHAR(150) NULL,
+    RazorpayOrderId NVARCHAR(100) NULL,
+    RazorpayPaymentId NVARCHAR(100) NULL,
+    RazorpaySignature NVARCHAR(255) NULL,
+    PaymentDate DATETIME NULL,
     CONSTRAINT FK_Orders_Users FOREIGN KEY (UserId) REFERENCES Users(Id) ON DELETE CASCADE
 );
 

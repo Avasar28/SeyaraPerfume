@@ -1,0 +1,52 @@
+@model SeyaraPerfume.Models.Order
+@{
+    ViewData["Title"] = "Payment Failed";
+}
+
+<div class="container py-5 my-5">
+    <div class="row justify-content-center">
+        <div class="col-md-7">
+            <div class="card border border-danger-subtle rounded-0 bg-white text-center p-5 shadow-sm">
+                <div class="mb-4">
+                    <div class="display-3 text-danger mb-3">
+                        <i class="bi bi-x-circle-fill"></i>
+                    </div>
+                    <span class="text-uppercase tracking-widest text-danger small d-block mb-1">Transaction Incomplete</span>
+                    <h2 class="text-uppercase tracking-wider fw-bold text-dark mb-0">Payment Failed</h2>
+                    <div class="gold-divider bg-danger mx-auto my-3" style="width: 50px; height: 2px;"></div>
+                    <p class="text-muted fs-6">The transaction was cancelled or declined. Don't worry, your items have been reserved as a pending order, and your cart is preserved.</p>
+                </div>
+
+                <div class="bg-light p-4 rounded-0 text-start mb-4 border border-light-subtle">
+                    <h6 class="text-uppercase tracking-wider fw-bold text-dark mb-3 pb-2 border-bottom">Order Information</h6>
+                    <div class="row g-2 small">
+                        <div class="col-6 text-muted">Order Number:</div>
+                        <div class="col-6 text-end fw-bold text-dark">@Model.OrderNumber</div>
+
+                        <div class="col-6 text-muted">Order Status:</div>
+                        <div class="col-6 text-end fw-semibold text-danger">Pending Payment</div>
+
+                        <div class="col-6 text-muted">Amount Due:</div>
+                        <div class="col-6 text-end fw-bold text-dark">₹@Model.TotalAmount.ToString("N2")</div>
+                    </div>
+                </div>
+
+                <p class="small text-muted mb-4"><i class="bi bi-info-circle me-1 text-gold"></i> You can retry the payment by going to your Order History or clicking the retry button below.</p>
+
+                <div class="d-flex flex-column flex-sm-row justify-content-center gap-3">
+                    <a asp-controller="Home" asp-action="Index" class="btn btn-outline-dark rounded-0 text-uppercase tracking-wider px-4 py-2.5 small fw-semibold">
+                        Go back Home
+                    </a>
+                    <!-- Post to Checkout/PlaceOrder again to retry, or go to Razorpay payment page -->
+                    <form asp-controller="Checkout" asp-action="PlaceOrder" method="post" class="d-inline">
+                        @Html.AntiForgeryToken()
+                        <!-- We can create a hidden form that populates checkout info or simply direct back to checkout index -->
+                        <a asp-controller="Checkout" asp-action="Index" class="btn btn-gold text-uppercase rounded-0 tracking-wider px-4 py-2.5 small fw-semibold text-dark">
+                            Retry Checkout
+                        </a>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

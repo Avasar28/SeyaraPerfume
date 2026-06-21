@@ -1,0 +1,438 @@
+@model SeyaraPerfume.ViewModels.SiteSettingsViewModel
+@{
+    Layout = "~/Areas/Admin/Views/Shared/_AdminLayout.cshtml";
+    ViewData["Title"] = "Site Settings";
+}
+
+@* ── Alert Banners ───────────────────────────────────────────────────────── *@
+@if (TempData["SettingsSuccess"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show rounded-0 border-0 py-3 mb-4" role="alert">
+        <i class="bi bi-check-circle-fill me-2"></i> @TempData["SettingsSuccess"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+}
+@if (TempData["SettingsError"] != null)
+{
+    <div class="alert alert-danger alert-dismissible fade show rounded-0 border-0 py-3 mb-4" role="alert">
+        <i class="bi bi-exclamation-triangle-fill me-2"></i> @TempData["SettingsError"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+}
+
+<form asp-area="Admin" asp-controller="Settings" asp-action="Save" method="post" id="settingsForm">
+    @Html.AntiForgeryToken()
+
+    @* ── Tab Navigation ───────────────────────────────────────────────────── *@
+    <div class="card border-0 shadow-sm rounded-0 mb-0">
+        <div class="card-header bg-white border-bottom p-0">
+            <ul class="nav nav-tabs border-0 px-3 pt-3" id="settingsTabs" role="tablist">
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link active rounded-0 text-uppercase fw-semibold" style="font-size:.78rem;letter-spacing:.06rem"
+                            id="tab-branding" data-bs-toggle="tab" data-bs-target="#panel-branding" type="button" role="tab">
+                        <i class="bi bi-palette me-1"></i>Branding
+                    </button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link rounded-0 text-uppercase fw-semibold" style="font-size:.78rem;letter-spacing:.06rem"
+                            id="tab-contact" data-bs-toggle="tab" data-bs-target="#panel-contact" type="button" role="tab">
+                        <i class="bi bi-telephone me-1"></i>Contact &amp; Social
+                    </button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link rounded-0 text-uppercase fw-semibold" style="font-size:.78rem;letter-spacing:.06rem"
+                            id="tab-payment" data-bs-toggle="tab" data-bs-target="#panel-payment" type="button" role="tab">
+                        <i class="bi bi-credit-card me-1"></i>Payment
+                    </button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link rounded-0 text-uppercase fw-semibold" style="font-size:.78rem;letter-spacing:.06rem"
+                            id="tab-smtp" data-bs-toggle="tab" data-bs-target="#panel-smtp" type="button" role="tab">
+                        <i class="bi bi-envelope me-1"></i>SMTP / Email
+                    </button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link rounded-0 text-uppercase fw-semibold" style="font-size:.78rem;letter-spacing:.06rem"
+                            id="tab-shipping" data-bs-toggle="tab" data-bs-target="#panel-shipping" type="button" role="tab">
+                        <i class="bi bi-truck me-1"></i>Shipping &amp; Tax
+                    </button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link rounded-0 text-uppercase fw-semibold" style="font-size:.78rem;letter-spacing:.06rem"
+                            id="tab-content" data-bs-toggle="tab" data-bs-target="#panel-content" type="button" role="tab">
+                        <i class="bi bi-layout-text-window me-1"></i>Content
+                    </button>
+                </li>
+            </ul>
+        </div>
+
+        <div class="tab-content card-body p-4" id="settingsTabContent">
+
+            @* ── Tab 1: Branding ───────────────────────────────────────────── *@
+            <div class="tab-pane fade show active" id="panel-branding" role="tabpanel">
+                <h6 class="text-uppercase text-muted fw-bold mb-4" style="font-size:.75rem;letter-spacing:.1rem">
+                    <i class="bi bi-palette me-2 text-dark"></i>Branding Settings
+                </h6>
+                <div class="row g-4">
+                    <div class="col-md-6">
+                        <label asp-for="BrandName" class="form-label small fw-semibold text-uppercase" style="letter-spacing:.05rem"></label>
+                        <input asp-for="BrandName" class="form-control rounded-0" placeholder="Seyara" />
+                        <span asp-validation-for="BrandName" class="text-danger small"></span>
+                        <div class="form-text">Displayed in the navbar, footer, and email templates.</div>
+                    </div>
+                    <div class="col-md-6">
+                        <label asp-for="LogoUrl" class="form-label small fw-semibold text-uppercase" style="letter-spacing:.05rem"></label>
+                        <input asp-for="LogoUrl" class="form-control rounded-0" placeholder="/images/logo.png" />
+                        <span asp-validation-for="LogoUrl" class="text-danger small"></span>
+                        <div class="form-text">Relative path or CDN URL for the navbar logo image.</div>
+                    </div>
+                    <div class="col-md-6">
+                        <label asp-for="FaviconUrl" class="form-label small fw-semibold text-uppercase" style="letter-spacing:.05rem"></label>
+                        <input asp-for="FaviconUrl" class="form-control rounded-0" placeholder="/favicon.ico" />
+                        <span asp-validation-for="FaviconUrl" class="text-danger small"></span>
+                        <div class="form-text">Relative path to the browser tab favicon.</div>
+                    </div>
+                    @if (!string.IsNullOrEmpty(Model.LogoUrl))
+                    {
+                        <div class="col-12">
+                            <p class="form-label small fw-semibold text-uppercase mb-2" style="letter-spacing:.05rem">Logo Preview</p>
+                            <img src="@Model.LogoUrl" alt="Logo Preview" style="max-height:60px;border:1px solid #e0e0e0;padding:8px;background:#fff" />
+                        </div>
+                    }
+                </div>
+            </div>
+
+            @* ── Tab 2: Contact & Social ────────────────────────────────────── *@
+            <div class="tab-pane fade" id="panel-contact" role="tabpanel">
+                <h6 class="text-uppercase text-muted fw-bold mb-4" style="font-size:.75rem;letter-spacing:.1rem">
+                    <i class="bi bi-telephone me-2 text-dark"></i>Contact &amp; Social Media
+                </h6>
+                <div class="row g-4">
+                    <div class="col-md-6">
+                        <label asp-for="ContactEmail" class="form-label small fw-semibold text-uppercase" style="letter-spacing:.05rem"></label>
+                        <div class="input-group">
+                            <span class="input-group-text rounded-0"><i class="bi bi-envelope"></i></span>
+                            <input asp-for="ContactEmail" class="form-control rounded-0" placeholder="support@seyaraperfume.com" />
+                        </div>
+                        <span asp-validation-for="ContactEmail" class="text-danger small"></span>
+                    </div>
+                    <div class="col-md-6">
+                        <label asp-for="ContactPhone" class="form-label small fw-semibold text-uppercase" style="letter-spacing:.05rem"></label>
+                        <div class="input-group">
+                            <span class="input-group-text rounded-0"><i class="bi bi-telephone"></i></span>
+                            <input asp-for="ContactPhone" class="form-control rounded-0" placeholder="+91 XXXXX XXXXX" />
+                        </div>
+                        <span asp-validation-for="ContactPhone" class="text-danger small"></span>
+                    </div>
+                    <div class="col-md-6">
+                        <label asp-for="WhatsAppNumber" class="form-label small fw-semibold text-uppercase" style="letter-spacing:.05rem"></label>
+                        <div class="input-group">
+                            <span class="input-group-text rounded-0"><i class="bi bi-whatsapp"></i></span>
+                            <input asp-for="WhatsAppNumber" class="form-control rounded-0" placeholder="+91 XXXXX XXXXX" />
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <label asp-for="BusinessAddress" class="form-label small fw-semibold text-uppercase" style="letter-spacing:.05rem"></label>
+                        <input asp-for="BusinessAddress" class="form-control rounded-0" placeholder="Full business address" />
+                    </div>
+
+                    <div class="col-12"><hr class="my-1"><p class="small text-muted text-uppercase fw-semibold" style="letter-spacing:.08rem">Social Media Links</p></div>
+
+                    <div class="col-md-6">
+                        <label asp-for="InstagramUrl" class="form-label small fw-semibold text-uppercase" style="letter-spacing:.05rem"></label>
+                        <div class="input-group">
+                            <span class="input-group-text rounded-0 bg-danger text-white border-danger"><i class="bi bi-instagram"></i></span>
+                            <input asp-for="InstagramUrl" class="form-control rounded-0" placeholder="https://instagram.com/seyaraperfume" />
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <label asp-for="FacebookUrl" class="form-label small fw-semibold text-uppercase" style="letter-spacing:.05rem"></label>
+                        <div class="input-group">
+                            <span class="input-group-text rounded-0 bg-primary text-white border-primary"><i class="bi bi-facebook"></i></span>
+                            <input asp-for="FacebookUrl" class="form-control rounded-0" placeholder="https://facebook.com/seyaraperfume" />
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <label asp-for="TwitterUrl" class="form-label small fw-semibold text-uppercase" style="letter-spacing:.05rem"></label>
+                        <div class="input-group">
+                            <span class="input-group-text rounded-0 bg-dark text-white"><i class="bi bi-twitter-x"></i></span>
+                            <input asp-for="TwitterUrl" class="form-control rounded-0" placeholder="https://twitter.com/seyaraperfume" />
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <label asp-for="YouTubeUrl" class="form-label small fw-semibold text-uppercase" style="letter-spacing:.05rem"></label>
+                        <div class="input-group">
+                            <span class="input-group-text rounded-0 bg-danger text-white border-danger"><i class="bi bi-youtube"></i></span>
+                            <input asp-for="YouTubeUrl" class="form-control rounded-0" placeholder="https://youtube.com/@@seyaraperfume" />
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            @* ── Tab 3: Payment ─────────────────────────────────────────────── *@
+            <div class="tab-pane fade" id="panel-payment" role="tabpanel">
+                <h6 class="text-uppercase text-muted fw-bold mb-4" style="font-size:.75rem;letter-spacing:.1rem">
+                    <i class="bi bi-credit-card me-2 text-dark"></i>Payment Gateway &amp; COD
+                </h6>
+
+                <div class="alert alert-warning rounded-0 border-0 py-2 mb-4" style="font-size:.85rem">
+                    <i class="bi bi-shield-lock-fill me-2"></i>
+                    <strong>Security Notice:</strong> Razorpay keys are stored encrypted in the database. Never share these credentials publicly.
+                </div>
+
+                <div class="row g-4">
+                    <div class="col-md-6">
+                        <label asp-for="RazorpayKeyId" class="form-label small fw-semibold text-uppercase" style="letter-spacing:.05rem"></label>
+                        <div class="input-group">
+                            <span class="input-group-text rounded-0"><i class="bi bi-key"></i></span>
+                            <input asp-for="RazorpayKeyId" class="form-control rounded-0" placeholder="rzp_live_XXXXXXXXXX" />
+                        </div>
+                        <div class="form-text">The public key from your Razorpay dashboard.</div>
+                    </div>
+                    <div class="col-md-6">
+                        <label asp-for="RazorpayKeySecret" class="form-label small fw-semibold text-uppercase" style="letter-spacing:.05rem"></label>
+                        <div class="input-group">
+                            <span class="input-group-text rounded-0"><i class="bi bi-lock"></i></span>
+                            <input asp-for="RazorpayKeySecret" type="password" class="form-control rounded-0" placeholder="Leave blank to keep existing" autocomplete="off" />
+                        </div>
+                        <div class="form-text">Leave blank to keep the currently stored secret unchanged.</div>
+                    </div>
+
+                    <div class="col-12">
+                        <hr class="my-1">
+                        <p class="small text-muted text-uppercase fw-semibold mb-3" style="letter-spacing:.08rem">Cash on Delivery</p>
+                        <div class="d-flex align-items-center gap-3">
+                            <div class="form-check form-switch form-check-lg">
+                                <input asp-for="IsCodEnabled" class="form-check-input" type="checkbox" id="codToggle" style="width:2.5rem;height:1.4rem" />
+                                <label class="form-check-label fw-semibold ms-2" for="codToggle">
+                                    @(Model.IsCodEnabled ? "COD is Currently ENABLED" : "COD is Currently DISABLED")
+                                </label>
+                            </div>
+                        </div>
+                        <div class="form-text mt-1">When disabled, customers can only pay via Razorpay at checkout.</div>
+                    </div>
+                </div>
+            </div>
+
+            @* ── Tab 4: SMTP / Email ────────────────────────────────────────── *@
+            <div class="tab-pane fade" id="panel-smtp" role="tabpanel">
+                <h6 class="text-uppercase text-muted fw-bold mb-4" style="font-size:.75rem;letter-spacing:.1rem">
+                    <i class="bi bi-envelope me-2 text-dark"></i>SMTP Email Configuration
+                </h6>
+
+                <div class="alert alert-info rounded-0 border-0 py-2 mb-4" style="font-size:.85rem">
+                    <i class="bi bi-info-circle-fill me-2"></i>
+                    For Gmail: enable 2FA and use an <strong>App Password</strong> (not your Gmail login password).
+                </div>
+
+                <div class="row g-4">
+                    <div class="col-md-6">
+                        <label asp-for="SmtpHost" class="form-label small fw-semibold text-uppercase" style="letter-spacing:.05rem"></label>
+                        <input asp-for="SmtpHost" class="form-control rounded-0" placeholder="smtp.gmail.com" />
+                        <span asp-validation-for="SmtpHost" class="text-danger small"></span>
+                    </div>
+                    <div class="col-md-3">
+                        <label asp-for="SmtpPort" class="form-label small fw-semibold text-uppercase" style="letter-spacing:.05rem"></label>
+                        <input asp-for="SmtpPort" type="number" class="form-control rounded-0" placeholder="587" />
+                        <span asp-validation-for="SmtpPort" class="text-danger small"></span>
+                    </div>
+                    <div class="col-md-3">
+                        <label asp-for="SmtpEnableSsl" class="form-label small fw-semibold text-uppercase d-block" style="letter-spacing:.05rem">Enable SSL / TLS</label>
+                        <div class="form-check form-switch mt-2">
+                            <input asp-for="SmtpEnableSsl" class="form-check-input" type="checkbox" id="sslToggle" style="width:2rem;height:1.2rem" />
+                            <label class="form-check-label" for="sslToggle">Use TLS</label>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <label asp-for="SmtpUsername" class="form-label small fw-semibold text-uppercase" style="letter-spacing:.05rem"></label>
+                        <div class="input-group">
+                            <span class="input-group-text rounded-0"><i class="bi bi-person"></i></span>
+                            <input asp-for="SmtpUsername" class="form-control rounded-0" placeholder="your-gmail@gmail.com" autocomplete="off" />
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <label asp-for="SmtpPassword" class="form-label small fw-semibold text-uppercase" style="letter-spacing:.05rem"></label>
+                        <div class="input-group">
+                            <span class="input-group-text rounded-0"><i class="bi bi-lock"></i></span>
+                            <input asp-for="SmtpPassword" type="password" class="form-control rounded-0" placeholder="Leave blank to keep existing" autocomplete="new-password" />
+                        </div>
+                        <div class="form-text">For Gmail, use a 16-character App Password.</div>
+                    </div>
+                    <div class="col-md-6">
+                        <label asp-for="SmtpFromEmail" class="form-label small fw-semibold text-uppercase" style="letter-spacing:.05rem"></label>
+                        <input asp-for="SmtpFromEmail" class="form-control rounded-0" placeholder="noreply@seyaraperfume.com" />
+                        <span asp-validation-for="SmtpFromEmail" class="text-danger small"></span>
+                        <div class="form-text">Shown as the sender's email address in customer inboxes.</div>
+                    </div>
+                    <div class="col-md-6">
+                        <label asp-for="SmtpFromName" class="form-label small fw-semibold text-uppercase" style="letter-spacing:.05rem"></label>
+                        <input asp-for="SmtpFromName" class="form-control rounded-0" placeholder="Seyara Perfume" />
+                        <div class="form-text">Shown as the sender's display name.</div>
+                    </div>
+                    <div class="col-md-6">
+                        <label asp-for="AdminEmail" class="form-label small fw-semibold text-uppercase" style="letter-spacing:.05rem"></label>
+                        <div class="input-group">
+                            <span class="input-group-text rounded-0"><i class="bi bi-person-badge"></i></span>
+                            <input asp-for="AdminEmail" class="form-control rounded-0" placeholder="admin@seyaraperfume.com" />
+                        </div>
+                        <div class="form-text">Receives new order, contact inquiry, and low stock alerts.</div>
+                    </div>
+                </div>
+            </div>
+
+            @* ── Tab 5: Shipping & Tax ──────────────────────────────────────── *@
+            <div class="tab-pane fade" id="panel-shipping" role="tabpanel">
+                <h6 class="text-uppercase text-muted fw-bold mb-4" style="font-size:.75rem;letter-spacing:.1rem">
+                    <i class="bi bi-truck me-2 text-dark"></i>Shipping, Tax &amp; Inventory
+                </h6>
+                <div class="row g-4">
+                    <div class="col-md-4">
+                        <label asp-for="ShippingCharge" class="form-label small fw-semibold text-uppercase" style="letter-spacing:.05rem"></label>
+                        <div class="input-group">
+                            <span class="input-group-text rounded-0">₹</span>
+                            <input asp-for="ShippingCharge" type="number" step="0.01" min="0" class="form-control rounded-0" />
+                        </div>
+                        <span asp-validation-for="ShippingCharge" class="text-danger small"></span>
+                        <div class="form-text">Flat shipping fee applied per order.</div>
+                    </div>
+                    <div class="col-md-4">
+                        <label asp-for="FreeShippingMinAmount" class="form-label small fw-semibold text-uppercase" style="letter-spacing:.05rem"></label>
+                        <div class="input-group">
+                            <span class="input-group-text rounded-0">₹</span>
+                            <input asp-for="FreeShippingMinAmount" type="number" step="0.01" min="0" class="form-control rounded-0" />
+                        </div>
+                        <span asp-validation-for="FreeShippingMinAmount" class="text-danger small"></span>
+                        <div class="form-text">Orders at or above this amount get free shipping.</div>
+                    </div>
+                    <div class="col-md-4">
+                        <label asp-for="TaxPercentage" class="form-label small fw-semibold text-uppercase" style="letter-spacing:.05rem"></label>
+                        <div class="input-group">
+                            <input asp-for="TaxPercentage" type="number" step="0.01" min="0" max="100" class="form-control rounded-0" />
+                            <span class="input-group-text rounded-0">%</span>
+                        </div>
+                        <span asp-validation-for="TaxPercentage" class="text-danger small"></span>
+                        <div class="form-text">GST / Tax rate applied to taxable order amounts.</div>
+                    </div>
+                    <div class="col-md-8">
+                        <label asp-for="DeliveryEstimateMessage" class="form-label small fw-semibold text-uppercase" style="letter-spacing:.05rem"></label>
+                        <input asp-for="DeliveryEstimateMessage" class="form-control rounded-0" placeholder="Delivery in 3-5 business days" />
+                        <div class="form-text">Shown on cart, checkout, and order confirmation pages.</div>
+                    </div>
+                    <div class="col-md-4">
+                        <label asp-for="LowStockThreshold" class="form-label small fw-semibold text-uppercase" style="letter-spacing:.05rem"></label>
+                        <div class="input-group">
+                            <span class="input-group-text rounded-0"><i class="bi bi-exclamation-triangle"></i></span>
+                            <input asp-for="LowStockThreshold" type="number" min="0" class="form-control rounded-0" />
+                        </div>
+                        <span asp-validation-for="LowStockThreshold" class="text-danger small"></span>
+                        <div class="form-text">Admin receives alert when stock falls below this level.</div>
+                    </div>
+
+                    @* Live Preview Card *@
+                    <div class="col-12 mt-2">
+                        <div class="card border rounded-0 bg-light">
+                            <div class="card-body py-3">
+                                <p class="small text-uppercase fw-bold text-muted mb-2" style="letter-spacing:.07rem">Live Preview — Shipping &amp; Tax Calculation</p>
+                                <div class="d-flex gap-4 flex-wrap" style="font-size:.88rem">
+                                    <span><i class="bi bi-truck text-dark me-1"></i>Shipping: <strong>₹@Model.ShippingCharge.ToString("N2")</strong></span>
+                                    <span><i class="bi bi-gift text-success me-1"></i>Free above: <strong>₹@Model.FreeShippingMinAmount.ToString("N2")</strong></span>
+                                    <span><i class="bi bi-percent text-warning me-1"></i>GST: <strong>@Model.TaxPercentage%</strong></span>
+                                    <span><i class="bi bi-clock text-info me-1"></i>@Model.DeliveryEstimateMessage</span>
+                                    <span><i class="bi bi-exclamation-triangle text-danger me-1"></i>Low stock at: <strong>@Model.LowStockThreshold units</strong></span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            @* ── Tab 6: Content ─────────────────────────────────────────────── *@
+            <div class="tab-pane fade" id="panel-content" role="tabpanel">
+                <h6 class="text-uppercase text-muted fw-bold mb-4" style="font-size:.75rem;letter-spacing:.1rem">
+                    <i class="bi bi-layout-text-window me-2 text-dark"></i>Website Content &amp; Messaging
+                </h6>
+                <div class="row g-4">
+                    <div class="col-md-6">
+                        <label asp-for="HomeBannerTitle" class="form-label small fw-semibold text-uppercase" style="letter-spacing:.05rem"></label>
+                        <input asp-for="HomeBannerTitle" class="form-control rounded-0" placeholder="The Art of Luxury Scent" />
+                        <div class="form-text">Main heading shown in the homepage hero banner section.</div>
+                    </div>
+                    <div class="col-md-6">
+                        <label asp-for="HomeBannerSubtitle" class="form-label small fw-semibold text-uppercase" style="letter-spacing:.05rem"></label>
+                        <input asp-for="HomeBannerSubtitle" class="form-control rounded-0" placeholder="Complimentary Shipping..." />
+                        <div class="form-text">Shown in the announcement bar at the very top of the site.</div>
+                    </div>
+                    <div class="col-12">
+                        <label asp-for="FooterTagline" class="form-label small fw-semibold text-uppercase" style="letter-spacing:.05rem"></label>
+                        <textarea asp-for="FooterTagline" class="form-control rounded-0" rows="3" placeholder="Seyara crafts luxury-inspired..."></textarea>
+                        <div class="form-text">Displayed under the brand name in the footer column.</div>
+                    </div>
+
+                    @* Content Preview *@
+                    <div class="col-12">
+                        <div class="card border rounded-0" style="background:#111;color:#c5a880">
+                            <div class="card-body py-3">
+                                <p class="small text-uppercase fw-bold mb-2" style="letter-spacing:.07rem;color:#c5a880">Announcement Bar Preview</p>
+                                <div class="text-center py-1" style="background:#1a1a1a;letter-spacing:.05rem;font-size:.82rem">
+                                    @Model.HomeBannerSubtitle
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-12">
+                        <div class="card border rounded-0 bg-light">
+                            <div class="card-body py-3">
+                                <p class="small text-uppercase fw-bold text-muted mb-2" style="letter-spacing:.07rem">Footer Tagline Preview</p>
+                                <p class="mb-0 text-muted small">@Model.FooterTagline</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        @* ── Footer Actions ───────────────────────────────────────────────────── *@
+        <div class="card-footer bg-white border-top py-3 px-4 d-flex justify-content-between align-items-center">
+            <p class="mb-0 text-muted small">
+                <i class="bi bi-info-circle me-1"></i>
+                Changes are applied immediately across the entire website after saving.
+            </p>
+            <div class="d-flex gap-2">
+                <a asp-area="Admin" asp-controller="Dashboard" asp-action="Index" class="btn btn-outline-secondary rounded-0 text-uppercase fw-semibold" style="font-size:.78rem">
+                    <i class="bi bi-arrow-left me-1"></i>Cancel
+                </a>
+                <button type="submit" class="btn btn-dark rounded-0 text-uppercase fw-bold px-4" style="font-size:.8rem;letter-spacing:.08rem">
+                    <i class="bi bi-floppy me-1"></i>Save All Settings
+                </button>
+            </div>
+        </div>
+    </div>
+</form>
+
+@section Scripts {
+    <script>
+        // Preserve active tab across page loads
+        const activeTabKey = 'settingsActiveTab';
+        const savedTab = sessionStorage.getItem(activeTabKey);
+        if (savedTab) {
+            const tabEl = document.querySelector(`[data-bs-target="${savedTab}"]`);
+            if (tabEl) { new bootstrap.Tab(tabEl).show(); }
+        }
+        document.querySelectorAll('#settingsTabs .nav-link').forEach(btn => {
+            btn.addEventListener('shown.bs.tab', e => {
+                sessionStorage.setItem(activeTabKey, e.target.getAttribute('data-bs-target'));
+            });
+        });
+
+        // COD Toggle label refresh
+        const codToggle = document.getElementById('codToggle');
+        if (codToggle) {
+            codToggle.addEventListener('change', function () {
+                this.nextElementSibling.textContent = this.checked
+                    ? 'COD is Currently ENABLED'
+                    : 'COD is Currently DISABLED';
+            });
+        }
+    </script>
+}

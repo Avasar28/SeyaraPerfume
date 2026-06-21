@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using SeyaraPerfume.Repositories.Interfaces;
@@ -7,6 +8,7 @@ using System.Threading.Tasks;
 namespace SeyaraPerfume.Areas.Admin.Controllers;
 
 [Area("Admin")]
+[Authorize(Roles = "Admin")]
 public class CustomerController : Controller
 {
     private readonly IUserRepository _userRepository;
@@ -19,11 +21,6 @@ public class CustomerController : Controller
     [HttpGet]
     public async Task<IActionResult> Index()
     {
-        if (string.IsNullOrEmpty(HttpContext.Session.GetString("AdminUser")))
-        {
-            return RedirectToAction("Login", "Account");
-        }
-
         var customers = await _userRepository.GetAllCustomersAsync();
         return View(customers);
     }

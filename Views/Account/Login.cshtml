@@ -28,7 +28,7 @@
                     <div class="mb-4">
                         <div class="d-flex justify-content-between align-items-center mb-1">
                             <label asp-for="Password" class="form-label small text-muted text-uppercase tracking-wider mb-0">Password</label>
-                            <a href="#" class="small text-gold text-decoration-none hover-gold-underline" style="font-size: 0.75rem;">Forgot?</a>
+                            <a asp-action="ForgotPassword" class="small text-gold text-decoration-none hover-gold-underline" style="font-size: 0.75rem;">Forgot?</a>
                         </div>
                         <input asp-for="Password" type="password" class="form-control rounded-0 bg-light" placeholder="••••••••" required />
                         <span asp-validation-for="Password" class="text-danger small"></span>
@@ -50,3 +50,8 @@
         </div>
     </div>
 </div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
+

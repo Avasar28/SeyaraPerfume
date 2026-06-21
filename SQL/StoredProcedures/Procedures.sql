@@ -447,7 +447,7 @@ CREATE OR ALTER PROCEDURE sp_GetOrderById
     @Id INT
 AS
 BEGIN
-    SELECT OrderId AS Id, CustomerId AS UserId, OrderNumber, OrderDate, SubTotal, CouponDiscount, ShippingCharge, TotalAmount, Status, PaymentStatus, PaymentMethod, ShippingAddress, City, PostalCode, Country, ShippingMethod, TrackingNumber
+    SELECT OrderId AS Id, CustomerId AS UserId, OrderNumber, OrderDate, SubTotal, CouponDiscount, ShippingCharge, TaxAmount, TotalAmount, Status, PaymentStatus, PaymentMethod, ShippingAddress, City, PostalCode, Country, ShippingMethod, TrackingNumber, TransactionId, RazorpayOrderId, RazorpayPaymentId, RazorpaySignature, PaymentDate
     FROM Orders WHERE OrderId = @Id;
 END;
 GO
@@ -456,7 +456,7 @@ CREATE OR ALTER PROCEDURE sp_GetOrdersByUserId
     @UserId INT
 AS
 BEGIN
-    SELECT OrderId AS Id, CustomerId AS UserId, OrderNumber, OrderDate, SubTotal, CouponDiscount, ShippingCharge, TotalAmount, Status, PaymentStatus, PaymentMethod, ShippingAddress, City, PostalCode, Country, ShippingMethod, TrackingNumber
+    SELECT OrderId AS Id, CustomerId AS UserId, OrderNumber, OrderDate, SubTotal, CouponDiscount, ShippingCharge, TaxAmount, TotalAmount, Status, PaymentStatus, PaymentMethod, ShippingAddress, City, PostalCode, Country, ShippingMethod, TrackingNumber, TransactionId, RazorpayOrderId, RazorpayPaymentId, RazorpaySignature, PaymentDate
     FROM Orders WHERE CustomerId = @UserId ORDER BY OrderDate DESC;
 END;
 GO
@@ -464,7 +464,7 @@ GO
 CREATE OR ALTER PROCEDURE sp_GetAllOrders
 AS
 BEGIN
-    SELECT OrderId AS Id, CustomerId AS UserId, OrderNumber, OrderDate, SubTotal, CouponDiscount, ShippingCharge, TotalAmount, Status, PaymentStatus, PaymentMethod, ShippingAddress, City, PostalCode, Country, ShippingMethod, TrackingNumber
+    SELECT OrderId AS Id, CustomerId AS UserId, OrderNumber, OrderDate, SubTotal, CouponDiscount, ShippingCharge, TaxAmount, TotalAmount, Status, PaymentStatus, PaymentMethod, ShippingAddress, City, PostalCode, Country, ShippingMethod, TrackingNumber, TransactionId, RazorpayOrderId, RazorpayPaymentId, RazorpaySignature, PaymentDate
     FROM Orders ORDER BY OrderDate DESC;
 END;
 GO
@@ -474,6 +474,7 @@ CREATE OR ALTER PROCEDURE sp_CreateOrder
     @SubTotal DECIMAL(18,2),
     @CouponDiscount DECIMAL(18,2),
     @ShippingCharge DECIMAL(18,2),
+    @TaxAmount DECIMAL(18,2),
     @TotalAmount DECIMAL(18,2),
     @ShippingAddress NVARCHAR(255),
     @City NVARCHAR(100),
@@ -496,8 +497,8 @@ BEGIN
 
     SET @OrderNumber = @Prefix + RIGHT('0000' + CAST(@NextNo AS NVARCHAR(10)), 4);
 
-    INSERT INTO Orders (CustomerId, OrderNumber, OrderDate, SubTotal, CouponDiscount, ShippingCharge, TotalAmount, Status, PaymentStatus, ShippingAddress, City, PostalCode, Country, PaymentMethod)
-    VALUES (@UserId, @OrderNumber, GETDATE(), @SubTotal, @CouponDiscount, @ShippingCharge, @TotalAmount, @Status, @PaymentStatus, @ShippingAddress, @City, @PostalCode, @Country, @PaymentMethod);
+    INSERT INTO Orders (CustomerId, OrderNumber, OrderDate, SubTotal, CouponDiscount, ShippingCharge, TaxAmount, TotalAmount, Status, PaymentStatus, ShippingAddress, City, PostalCode, Country, PaymentMethod)
+    VALUES (@UserId, @OrderNumber, GETDATE(), @SubTotal, @CouponDiscount, @ShippingCharge, @TaxAmount, @TotalAmount, @Status, @PaymentStatus, @ShippingAddress, @City, @PostalCode, @Country, @PaymentMethod);
     
     DECLARE @OrderId INT = SCOPE_IDENTITY();
 
@@ -640,68 +641,81 @@ CREATE OR ALTER PROCEDURE sp_GetFilteredProducts
     @SortBy NVARCHAR(50) = 'Latest'
 AS
 BEGIN
-    SELECT 
-        p.ProductId, 
-        p.ProductName, 
-        p.Slug, 
-        p.InspiredBy, 
-        p.ShortDescription, 
-        p.FullDescription,
-        p.GenderType, 
-        p.ProductBadge, 
-        p.IsFeatured, 
-        p.IsBestSeller, 
-        p.IsNewArrival, 
-        p.OilConcentration,
-        p.LongevityText, 
-        p.IsCrueltyFree, 
-        p.DisplayOrder, 
-        p.SeoTitle, 
-        p.SeoDescription, 
-        p.IsActive, 
-        p.IsDeleted,
-        p.CreatedDate, 
-        p.UpdatedDate,
-        fn.TopNotes AS NotesTop, 
-        fn.HeartNotes AS NotesHeart, 
-        fn.BaseNotes AS NotesBase,
-        ps.SalePrice AS Price, 
-        ps.SizeName AS Volume, 
-        ps.StockQuantity,
-        ISNULL(pi.ImageUrl, '') AS ImageUrl
-    FROM Products p
-    OUTER APPLY
-    (
-        SELECT TOP 1 
-            ProductSizeId,
-            SalePrice,
-            SizeName,
-            StockQuantity
-        FROM ProductSizes
-        WHERE ProductId = p.ProductId
-          AND IsActive = 1
-          AND (@SizeName IS NULL OR SizeName = @SizeName)
-        ORDER BY SalePrice ASC
-    ) ps
-    LEFT JOIN ProductCategories pc 
-        ON p.ProductId = pc.ProductId
-    LEFT JOIN FragranceNotes fn 
-        ON p.ProductId = fn.ProductId
-    LEFT JOIN ProductImages pi
-        ON p.ProductId = pi.ProductId
-       AND pi.IsPrimary = 1
-    WHERE p.IsDeleted = 0
-      AND p.IsActive = 1
-      AND (@SearchName IS NULL OR p.ProductName LIKE '%' + @SearchName + '%')
-      AND (@CategoryId IS NULL OR pc.CategoryId = @CategoryId)
-      AND (@GenderType IS NULL OR p.GenderType = @GenderType)
-      AND (@MinPrice IS NULL OR ps.SalePrice >= @MinPrice)
-      AND (@MaxPrice IS NULL OR ps.SalePrice <= @MaxPrice)
+    WITH Deduped AS (
+        SELECT
+            p.ProductId, 
+            p.ProductName, 
+            p.Slug, 
+            p.InspiredBy, 
+            p.ShortDescription, 
+            p.FullDescription,
+            p.GenderType, 
+            p.ProductBadge, 
+            p.IsFeatured, 
+            p.IsBestSeller, 
+            p.IsNewArrival, 
+            p.OilConcentration,
+            p.LongevityText, 
+            p.IsCrueltyFree, 
+            p.DisplayOrder, 
+            p.SeoTitle, 
+            p.SeoDescription, 
+            p.IsActive, 
+            p.IsDeleted,
+            p.CreatedDate, 
+            p.UpdatedDate,
+            fn.TopNotes AS NotesTop, 
+            fn.HeartNotes AS NotesHeart, 
+            fn.BaseNotes AS NotesBase,
+            ps.SalePrice AS Price, 
+            ps.SizeName AS Volume, 
+            ps.StockQuantity,
+            ISNULL(pi.ImageUrl, '') AS ImageUrl,
+            -- ROW_NUMBER deduplicates when a product belongs to multiple categories
+            ROW_NUMBER() OVER (PARTITION BY p.ProductId ORDER BY p.ProductId) AS RowNum
+        FROM Products p
+        OUTER APPLY
+        (
+            SELECT TOP 1 
+                ProductSizeId,
+                SalePrice,
+                SizeName,
+                StockQuantity
+            FROM ProductSizes
+            WHERE ProductId = p.ProductId
+              AND IsActive = 1
+              AND (@SizeName IS NULL OR SizeName = @SizeName)
+            ORDER BY SalePrice ASC
+        ) ps
+        LEFT JOIN ProductCategories pc 
+            ON p.ProductId = pc.ProductId
+        LEFT JOIN FragranceNotes fn 
+            ON p.ProductId = fn.ProductId
+        LEFT JOIN ProductImages pi
+            ON p.ProductId = pi.ProductId
+           AND pi.IsPrimary = 1
+        WHERE p.IsDeleted = 0
+          AND p.IsActive = 1
+          AND (@SearchName IS NULL OR p.ProductName LIKE '%' + @SearchName + '%')
+          AND (@CategoryId IS NULL OR pc.CategoryId = @CategoryId)
+          AND (@GenderType IS NULL OR p.GenderType = @GenderType)
+          AND (@MinPrice IS NULL OR ps.SalePrice >= @MinPrice)
+          AND (@MaxPrice IS NULL OR ps.SalePrice <= @MaxPrice)
+    )
+    SELECT
+        ProductId, ProductName, Slug, InspiredBy, ShortDescription, FullDescription,
+        GenderType, ProductBadge, IsFeatured, IsBestSeller, IsNewArrival, OilConcentration,
+        LongevityText, IsCrueltyFree, DisplayOrder, SeoTitle, SeoDescription, IsActive, IsDeleted,
+        CreatedDate, UpdatedDate,
+        NotesTop, NotesHeart, NotesBase,
+        Price, Volume, StockQuantity, ImageUrl
+    FROM Deduped
+    WHERE RowNum = 1
     ORDER BY 
-        CASE WHEN @SortBy = 'PriceLowHigh' THEN ps.SalePrice END ASC,
-        CASE WHEN @SortBy = 'PriceHighLow' THEN ps.SalePrice END DESC,
-        CASE WHEN @SortBy = 'BestSellers' AND p.IsBestSeller = 1 THEN 0 ELSE 1 END ASC,
-        CASE WHEN @SortBy = 'Latest' THEN p.CreatedDate END DESC;
+        CASE WHEN @SortBy = 'PriceLowHigh' THEN Price END ASC,
+        CASE WHEN @SortBy = 'PriceHighLow' THEN Price END DESC,
+        CASE WHEN @SortBy = 'BestSellers' AND IsBestSeller = 1 THEN 0 ELSE 1 END ASC,
+        CASE WHEN @SortBy = 'Latest' THEN CreatedDate END DESC;
 END;
 GO
 

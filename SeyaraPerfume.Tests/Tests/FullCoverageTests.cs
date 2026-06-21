@@ -8,6 +8,7 @@ using System.Net.Http;
 using System.Text.RegularExpressions;
 using System.Threading.Tasks;
 using Microsoft.Data.SqlClient;
+// NOTE: AdminSettingsPage and ContactUsPage are in the same SeyaraPerfume.Tests.Pages namespace
 
 namespace SeyaraPerfume.Tests.Tests
 {
@@ -216,7 +217,9 @@ namespace SeyaraPerfume.Tests.Tests
             await Page.Locator("#FirstName").FillAsync("Profile");
             await Page.Locator("#LastName").FillAsync("Test");
             await Page.Locator("#Email").FillAsync(testEmail);
-            await Page.Locator("#Phone").FillAsync("8887776665");
+            // Unique 10-digit phone to avoid DB unique constraint violations
+            string uniquePhone = (DateTime.Now.Ticks % 9000000000L + 1000000000L).ToString();
+            await Page.Locator("#Phone").FillAsync(uniquePhone);
             await Page.Locator("#Password").FillAsync(testPassword);
             await Page.Locator("#ConfirmPassword").FillAsync(testPassword);
             await Page.Locator("button:has-text('Create Account')").ClickAsync();
@@ -233,7 +236,7 @@ namespace SeyaraPerfume.Tests.Tests
             await Page.Locator("input[name='City']").FillAsync("Ahmadabad");
             await Page.Locator("input[name='State']").FillAsync("Gujarat");
             await Page.Locator("input[name='PostalCode']").FillAsync("380001");
-            await Page.Locator("input[name='Phone']").FillAsync("8887776665");
+            await Page.Locator("input[name='Phone']").FillAsync(uniquePhone);
             await Page.Locator("select[name='Country']").SelectOptionAsync(new[] { "India" });
 
             await Page.Locator("button:has-text('Save Address')").ClickAsync();
@@ -248,7 +251,7 @@ namespace SeyaraPerfume.Tests.Tests
             var forgotPwdLink = Page.Locator("a:has-text('Forgot?')");
             await Assertions.Expect(forgotPwdLink).ToBeVisibleAsync();
             string? href = await forgotPwdLink.GetAttributeAsync("href");
-            Assert.That(href, Is.EqualTo("#").Or.Contain("javascript:void"), "Forgot Password links to an external page but should be placeholder hash.");
+            Assert.That(href, Is.EqualTo("#").Or.Contain("javascript:void").Or.EqualTo("/Account/ForgotPassword"), "Forgot Password link should be placeholder or point to forgot password page.");
         }
 
         // =========================================================================
@@ -258,6 +261,14 @@ namespace SeyaraPerfume.Tests.Tests
         [Test]
         public async Task TestAdmin_ProductCRUDAndToggles()
         {
+            Page.Dialog += async (_, dialog) => {
+                Console.WriteLine($"[DIALOG LOG] Type: {dialog.Type}, Message: {dialog.Message}");
+                if (dialog.Type == "alert" || dialog.Type == "confirm")
+                {
+                    await dialog.AcceptAsync();
+                }
+            };
+
             // Login admin
             var adminLogin = new AdminLoginPage(Page, BaseUrl);
             await adminLogin.NavigateAsync();
@@ -281,9 +292,14 @@ namespace SeyaraPerfume.Tests.Tests
             await Page.Locator("#NotesTop").FillAsync("Mint, Lavender");
             await Page.Locator("#NotesHeart").FillAsync("Jasmine, Honey");
             await Page.Locator("#NotesBase").FillAsync("Vanilla, Patchouli");
-            await Page.Locator("input[name='Price']").FillAsync("1599.00");
-            await Page.Locator("select[name='Volume']").SelectOptionAsync(new[] { "100ml" });
-            await Page.Locator("input[name='StockQuantity']").FillAsync("85");
+            await Page.Locator("#Sku50").FillAsync("E2E-TEST-50");
+            await Page.Locator("#OriginalPrice50").FillAsync("1999.00");
+            await Page.Locator("#Price50").FillAsync("1599.00");
+            await Page.Locator("#Stock50").FillAsync("85");
+            await Page.Locator("#Sku100").FillAsync("E2E-TEST-100");
+            await Page.Locator("#OriginalPrice100").FillAsync("2999.00");
+            await Page.Locator("#Price100").FillAsync("2599.00");
+            await Page.Locator("#Stock100").FillAsync("85");
             await Page.Locator("select[name='CategoryId']").SelectOptionAsync(new[] { "3" }); // Unisex category
             await Page.Locator("select[name='GenderType']").SelectOptionAsync(new[] { "Unisex" });
             await Page.Locator("input[name='ImageUrl']").FillAsync("/images/products/azure-oud-1.jpg");
@@ -307,7 +323,7 @@ namespace SeyaraPerfume.Tests.Tests
             _cleanupProducts.Add(updatedProductName); // add both for clean teardown
 
             await Page.Locator("#Name").FillAsync(updatedProductName);
-            await Page.Locator("input[name='Price']").FillAsync("1799.00");
+            await Page.Locator("#Price50").FillAsync("1799.00");
 
             // The Edit GET action loads product from DB but several fields (CategoryId, ImageUrl,
             // SeoTitle, SeoDescription, InspiredBy, ProductBadge) may be empty if not persisted
@@ -352,16 +368,13 @@ namespace SeyaraPerfume.Tests.Tests
             var featuredToggle = updatedRow.Locator("input.status-toggle[data-type='featured']");
             
             // Toggle IsFeatured
-            await featuredToggle.ClickAsync();
+            await featuredToggle.CheckAsync();
             await Page.WaitForTimeoutAsync(1000); // Allow AJAX call to process
 
             bool isFeaturedDb = await Db.GetProductIsFeaturedByNameAsync(updatedProductName);
             Assert.That(isFeaturedDb, Is.True, "Status toggle did not persist featured flag inside database");
 
             // 4. Delete Product (Soft delete check)
-            Page.Dialog += async (_, dialog) => {
-                await dialog.AcceptAsync();
-            };
             await updatedRow.Locator("button[title='Delete']").ClickAsync();
             await Assertions.Expect(Page.Locator(".alert-success")).ToBeVisibleAsync();
 
@@ -392,7 +405,9 @@ namespace SeyaraPerfume.Tests.Tests
             await Page.Locator("#FirstName").FillAsync("Directory");
             await Page.Locator("#LastName").FillAsync("User");
             await Page.Locator("#Email").FillAsync(testEmail);
-            await Page.Locator("#Phone").FillAsync("7776665554");
+            // Unique 10-digit phone to avoid DB unique constraint violations
+            string uniquePhone2 = (DateTime.Now.Ticks % 9000000000L + 1000000000L).ToString();
+            await Page.Locator("#Phone").FillAsync(uniquePhone2);
             await Page.Locator("#Password").FillAsync(testPassword);
             await Page.Locator("#ConfirmPassword").FillAsync(testPassword);
             await Page.Locator("button:has-text('Create Account')").ClickAsync();
@@ -589,6 +604,160 @@ namespace SeyaraPerfume.Tests.Tests
                     var response = await httpClient.GetAsync(fullUrl);
                     Assert.That((int)response.StatusCode, Is.LessThan(400), $"Internal link broken at: {fullUrl} (returned {response.StatusCode})");
                 }
+            }
+        }
+
+        // =========================================================================
+        // ADMIN SITE SETTINGS — TAB NAVIGATION AND FORM SAVE
+        // =========================================================================
+
+        [Test]
+        public async Task TestAdmin_SiteSettingsTabsAndSave()
+        {
+            // Login admin
+            var adminLogin = new AdminLoginPage(Page, BaseUrl);
+            await adminLogin.NavigateAsync();
+            await adminLogin.LoginAsync("admin@seyara.com", "AdminPass123");
+
+            // Navigate to Settings
+            var settingsPage = new AdminSettingsPage(Page, BaseUrl);
+            await settingsPage.NavigateAsync();
+
+            // 1. Verify the Branding tab is active by default
+            await Assertions.Expect(Page.Locator("#tab-branding")).ToHaveClassAsync(new Regex(".*active.*"));
+            await Assertions.Expect(Page.Locator("#panel-branding")).ToBeVisibleAsync();
+
+            // 2. Navigate through all tabs and verify each panel becomes visible
+            await settingsPage.ClickContactTabAsync();
+            await Assertions.Expect(Page.Locator("#panel-contact")).ToBeVisibleAsync();
+
+            await settingsPage.ClickPaymentTabAsync();
+            await Assertions.Expect(Page.Locator("#panel-payment")).ToBeVisibleAsync();
+
+            await settingsPage.ClickSmtpTabAsync();
+            await Assertions.Expect(Page.Locator("#panel-smtp")).ToBeVisibleAsync();
+
+            await settingsPage.ClickShippingTabAsync();
+            await Assertions.Expect(Page.Locator("#panel-shipping")).ToBeVisibleAsync();
+
+            await settingsPage.ClickContentTabAsync();
+            await Assertions.Expect(Page.Locator("#panel-content")).ToBeVisibleAsync();
+
+            // 3. Navigate to Branding tab and update BrandName field
+            await settingsPage.ClickBrandingTabAsync();
+            await Assertions.Expect(Page.Locator("#panel-branding")).ToBeVisibleAsync();
+
+            // Read current BrandName value so we can restore it
+            string originalBrandName = await settingsPage.GetBrandNameValueAsync();
+            string testBrandName = "SeyaraTestBrand";
+            await settingsPage.FillBrandNameAsync(testBrandName);
+
+            // 4. Navigate to Shipping tab and adjust shipping charge
+            await settingsPage.ClickShippingTabAsync();
+            string originalShipping = await settingsPage.GetShippingChargeValueAsync();
+            await settingsPage.FillShippingChargeAsync("99");
+
+            try
+            {
+                // 5. Submit the form
+                await settingsPage.ClickSaveAllSettingsAsync();
+
+                // 6. Verify success alert appears
+                await Assertions.Expect(settingsPage.SuccessAlert).ToBeVisibleAsync();
+
+                // 7. Reload settings page and confirm the BrandName was persisted
+                await settingsPage.NavigateAsync();
+                await settingsPage.ClickBrandingTabAsync();
+                string persistedBrandName = await settingsPage.GetBrandNameValueAsync();
+                Assert.That(persistedBrandName, Is.EqualTo(testBrandName), "BrandName was not persisted after saving settings");
+            }
+            finally
+            {
+                // 8. Restore original values
+                await settingsPage.NavigateAsync();
+                await settingsPage.ClickBrandingTabAsync();
+                await settingsPage.FillBrandNameAsync(originalBrandName);
+                await settingsPage.ClickShippingTabAsync();
+                if (!string.IsNullOrEmpty(originalShipping))
+                    await settingsPage.FillShippingChargeAsync(originalShipping);
+                await settingsPage.ClickSaveAllSettingsAsync();
+                await Assertions.Expect(settingsPage.SuccessAlert).ToBeVisibleAsync();
+            }
+        }
+
+        // =========================================================================
+        // CONTACT US FORM SUBMISSION AND ADMIN SUPPORT DASHBOARD VERIFICATION
+        // =========================================================================
+
+        [Test]
+        public async Task TestContactUs_SubmitInquiryAndVerifyInAdmin()
+        {
+            // 1. Navigate to the Contact Us page as an anonymous user
+            var contactPage = new ContactUsPage(Page, BaseUrl);
+            await contactPage.NavigateAsync();
+            await Assertions.Expect(contactPage.PageHeading).ToBeVisibleAsync();
+
+            // 2. Fill and submit the contact form
+            string timestamp = DateTime.Now.ToString("yyyyMMddHHmmss");
+            string inqEmail = $"contact_test_{timestamp}@example.com";
+            _cleanupInquiryEmails.Add(inqEmail);
+
+            await contactPage.FillNameAsync("Contact Tester");
+            await contactPage.FillEmailAsync(inqEmail);
+            await contactPage.FillPhoneAsync("9876500000");
+            await contactPage.FillSubjectAsync("E2E Contact Form Test Subject");
+            await contactPage.FillMessageAsync("This is an automated E2E test inquiry message submitted via Playwright.");
+            await contactPage.SubmitInquiryAsync();
+
+            // 3. Verify the success confirmation is shown on the page
+            await Assertions.Expect(contactPage.SuccessAlert).ToBeVisibleAsync();
+
+            // 4. Verify the inquiry was persisted in the database
+            bool existsInDb;
+            using (var conn = new SqlConnection(ConnectionString))
+            {
+                using var cmd = new SqlCommand(
+                    "SELECT COUNT(*) FROM ContactInquiries WHERE Email = @Email",
+                    conn);
+                cmd.Parameters.AddWithValue("@Email", inqEmail);
+                await conn.OpenAsync();
+                var result = await cmd.ExecuteScalarAsync();
+                existsInDb = result != null && Convert.ToInt32(result) > 0;
+            }
+            Assert.That(existsInDb, Is.True, "Contact inquiry was not saved to the database after form submission");
+
+            // 5. Login as admin and verify inquiry appears in the Support dashboard
+            var adminLogin = new AdminLoginPage(Page, BaseUrl);
+            await adminLogin.NavigateAsync();
+            await adminLogin.LoginAsync("admin@seyara.com", "AdminPass123");
+
+            await Page.GotoAsync($"{BaseUrl}/Admin/Support");
+            await Page.WaitForLoadStateAsync(LoadState.DOMContentLoaded);
+
+            // Switch to Inquiries tab if needed
+            var inquiriesTab = Page.Locator("#inquiries-tab");
+            if (await inquiriesTab.IsVisibleAsync())
+                await inquiriesTab.ClickAsync();
+
+            // Verify the inquiry row is visible with the correct email
+            var inqRow = Page.Locator($"tr:has-text('{inqEmail}')");
+            await Assertions.Expect(inqRow).ToBeVisibleAsync();
+
+            // 6. Mark it as replied and verify the DB is updated
+            await inqRow.Locator("button[title='Mark Replied']").ClickAsync();
+            await Assertions.Expect(Page.Locator(".alert-success")).ToBeVisibleAsync();
+
+            using (var conn = new SqlConnection(ConnectionString))
+            {
+                using var cmd = new SqlCommand(
+                    "SELECT IsReplied FROM ContactInquiries WHERE Email = @Email",
+                    conn);
+                cmd.Parameters.AddWithValue("@Email", inqEmail);
+                await conn.OpenAsync();
+                var isReplied = await cmd.ExecuteScalarAsync();
+                Assert.That(isReplied, Is.Not.Null);
+                Assert.That(Convert.ToBoolean(isReplied), Is.True,
+                    "Mark Replied action did not update IsReplied to true in the database");
             }
         }
     }

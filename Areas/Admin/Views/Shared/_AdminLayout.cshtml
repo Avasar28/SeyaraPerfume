@@ -86,6 +86,13 @@
                                 <i class="bi bi-sliders2"></i> Support & Settings
                             </a>
                         </li>
+
+                        <li class="nav-item">
+                            <a class="nav-link py-2 px-3 d-flex align-items-center gap-2 rounded-0 @(ViewContext.RouteData.Values["controller"]?.ToString() == "Settings" ? "active text-white" : "text-white-50")"
+                               asp-area="Admin" asp-controller="Settings" asp-action="Index">
+                                <i class="bi bi-gear"></i> Site Settings
+                            </a>
+                        </li>
                     </ul>
 
                     <hr class="border-secondary mx-3">

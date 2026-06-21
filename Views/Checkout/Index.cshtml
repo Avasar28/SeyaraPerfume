@@ -24,6 +24,7 @@
             <input type="hidden" asp-for="SubTotal" />
             <input type="hidden" asp-for="CouponDiscount" />
             <input type="hidden" asp-for="ShippingCharge" />
+            <input type="hidden" asp-for="TaxAmount" />
             <input type="hidden" asp-for="TotalAmount" />
             <input type="hidden" asp-for="CouponCode" />
 
@@ -151,21 +152,31 @@
                     <div class="mb-4">
                         <h5 class="text-uppercase tracking-wider fw-bold text-dark mb-4">3. Payment Method</h5>
                         <div class="d-flex flex-column gap-3">
-                            <!-- COD Option -->
-                            <div class="border border-gold-subtle p-3 bg-white d-flex align-items-center justify-content-between">
-                                <div class="form-check m-0">
-                                    <input class="form-check-input rounded-0" type="radio" asp-for="PaymentMethod" value="COD" id="payCOD" checked />
-                                    <label class="form-check-label fw-bold text-uppercase small text-dark tracking-wider" for="payCOD">
-                                        Cash On Delivery (COD)
-                                    </label>
+                            @if (SeyaraPerfume.Helpers.PaymentSettings.IsCodEnabled)
+                            {
+                                <!-- COD Option -->
+                                <div class="border border-gold-subtle p-3 bg-white d-flex align-items-center justify-content-between">
+                                    <div class="form-check m-0">
+                                        <input class="form-check-input rounded-0" type="radio" asp-for="PaymentMethod" value="COD" id="payCOD" checked />
+                                        <label class="form-check-label fw-bold text-uppercase small text-dark tracking-wider" for="payCOD">
+                                            Cash On Delivery (COD)
+                                        </label>
+                                    </div>
+                                    <i class="bi bi-wallet2 text-gold fs-4"></i>
                                 </div>
-                                <i class="bi bi-wallet2 text-gold fs-4"></i>
-                            </div>
+                            }
 
                             <!-- Razorpay Option -->
                             <div class="border border-gold-subtle p-3 bg-white d-flex align-items-center justify-content-between">
                                 <div class="form-check m-0">
-                                    <input class="form-check-input rounded-0" type="radio" asp-for="PaymentMethod" value="Razorpay" id="payRazorpay" />
+                                    @if (!SeyaraPerfume.Helpers.PaymentSettings.IsCodEnabled)
+                                    {
+                                        <input class="form-check-input rounded-0" type="radio" asp-for="PaymentMethod" value="Razorpay" id="payRazorpay" checked />
+                                    }
+                                    else
+                                    {
+                                        <input class="form-check-input rounded-0" type="radio" asp-for="PaymentMethod" value="Razorpay" id="payRazorpay" />
+                                    }
                                     <label class="form-check-label fw-bold text-uppercase small text-dark tracking-wider" for="payRazorpay">
                                         Razorpay (Cards, UPI, Netbanking)
                                     </label>
@@ -214,7 +225,7 @@
                             </div>
                         }
 
-                        <div class="d-flex justify-content-between mb-4 pb-3 border-bottom border-gold-subtle small">
+                        <div class="d-flex justify-content-between mb-2 pb-1 small">
                             <span class="text-muted text-uppercase tracking-wider">Shipping</span>
                             @if (Model.ShippingCharge == 0)
                             {
@@ -224,6 +235,14 @@
                             {
                                 <span class="fw-semibold">₹@Model.ShippingCharge</span>
                             }
+                        </div>
+                        <div class="d-flex justify-content-end mb-3 pb-3 border-bottom border-gold-subtle small text-muted">
+                            <small class="text-uppercase tracking-wide" style="font-size: 0.72rem;"><i class="bi bi-clock me-1"></i>@SeyaraPerfume.Helpers.StoreSettings.DeliveryEstimateMessage</small>
+                        </div>
+
+                        <div class="d-flex justify-content-between mb-4 pb-3 border-bottom border-gold-subtle small">
+                            <span class="text-muted text-uppercase tracking-wider">GST (@(SeyaraPerfume.Helpers.StoreSettings.TaxPercentage)%)</span>
+                            <span class="fw-semibold text-dark">₹@Model.TaxAmount</span>
                         </div>
 
                         <div class="d-flex justify-content-between fs-5 fw-bold mb-4">
@@ -284,32 +303,6 @@
                 } else {
                     $('#billing-address-fields').slideDown(250);
                     $('#billing-address-fields input').prop('required', true);
-                }
-            });
-
-            // Form submission intercept for Razorpay modal
-            $('#checkoutForm').on('submit', function (e) {
-                const payMethod = $('input[name="PaymentMethod"]:checked').val();
-                if (payMethod === 'Razorpay') {
-                    e.preventDefault(); // Stop standard submit
-                    
-                    // Trigger Simulated Razorpay modal popup
-                    const modal = new bootstrap.Modal(document.getElementById('razorpay-simulation-modal'));
-                    modal.show();
-
-                    // Start timing actions
-                    setTimeout(function () {
-                        // Swap spinners to success checkmark
-                        $('#payment-processing-step').fadeOut(250, function () {
-                            $('#payment-success-step').fadeIn(250);
-                        });
-
-                        setTimeout(function () {
-                            // Submit the form programmatically
-                            $('#checkoutForm')[0].submit();
-                        }, 2000);
-
-                    }, 2500);
                 }
             });
         });

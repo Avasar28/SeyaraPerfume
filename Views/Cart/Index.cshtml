@@ -115,7 +115,7 @@
                         </div>
                     }
 
-                    <div class="d-flex justify-content-between mb-4 pb-3 border-bottom border-gold-subtle small">
+                    <div class="d-flex justify-content-between mb-3 pb-3 border-bottom border-gold-subtle small">
                         <span class="text-muted text-uppercase tracking-wider">Shipping</span>
                         @if (shippingCharge == 0)
                         {
@@ -125,6 +125,11 @@
                         {
                             <span class="fw-bold">₹@shippingCharge</span>
                         }
+                    </div>
+
+                    <div class="d-flex justify-content-between mb-4 pb-3 border-bottom border-gold-subtle small">
+                        <span class="text-muted text-uppercase tracking-wider">GST (@(ViewBag.TaxPercentage)%)</span>
+                        <span class="fw-bold">₹@ViewBag.TaxAmount</span>
                     </div>
 
                     <!-- Coupon application block -->
@@ -148,6 +153,16 @@
                                 </form>
                             </div>
                         }
+                    </div>
+
+                    <!-- Pincode Serviceability Widget -->
+                    <div class="mb-4 border border-gold-subtle p-3 bg-light text-dark">
+                        <label class="text-uppercase tracking-wider small fw-bold mb-2 d-block" style="font-size: 0.75rem;"><i class="bi bi-geo-alt me-1"></i>Check Pincode Serviceability</label>
+                        <div class="input-group">
+                            <input type="text" id="pincodeInput" class="form-control rounded-0 border-dark bg-white" placeholder="Enter 6-Digit Pincode" maxlength="6" style="font-size: 0.85rem;" />
+                            <button class="btn btn-dark rounded-0 text-uppercase small" type="button" onclick="checkPincodeServiceability()">Check</button>
+                        </div>
+                        <div id="pincodeResult" class="mt-2 small fw-bold" style="display: none;"></div>
                     </div>
 
                     <div class="d-flex justify-content-between fs-5 fw-bold mb-4">
@@ -188,6 +203,19 @@
             
             // Trigger the change event to auto-submit form
             input.dispatchEvent(new Event('change', { bubbles: true }));
+        }
+
+        function checkPincodeServiceability() {
+            const pin = document.getElementById('pincodeInput').value.trim();
+            const res = document.getElementById('pincodeResult');
+            res.style.display = 'block';
+            if (/^\d{6}$/.test(pin)) {
+                res.className = 'mt-2 small text-success';
+                res.innerHTML = '<i class="bi bi-truck me-1"></i> Serviceable! @Html.Raw(System.Web.HttpUtility.JavaScriptStringEncode(SeyaraPerfume.Helpers.StoreSettings.DeliveryEstimateMessage))';
+            } else {
+                res.className = 'mt-2 small text-danger';
+                res.innerHTML = '<i class="bi bi-x-circle me-1"></i> Invalid pincode. Please enter exactly 6 numeric digits.';
+            }
         }
     </script>
 }

@@ -11,6 +11,7 @@ public class CheckoutViewModel
     public decimal CouponDiscount { get; set; }
     public decimal ShippingCharge { get; set; }
     public decimal TotalAmount { get; set; }
+    public decimal TaxAmount { get; set; }
 
     [Required(ErrorMessage = "Email is required")]
     [EmailAddress(ErrorMessage = "Invalid email address")]

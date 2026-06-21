@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using SeyaraPerfume.Repositories.Interfaces;
@@ -6,6 +7,7 @@ using System.Threading.Tasks;
 
 namespace SeyaraPerfume.Controllers;
 
+[Authorize(Roles = "Customer")]
 public class OrderController : Controller
 {
     private readonly IOrderRepository _orderRepository;

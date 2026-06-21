@@ -17,6 +17,7 @@ $(document).ready(function () {
         const salePrice = $badge.attr('data-sale');
         const discountText = $badge.attr('data-discount');
         const sizeValue = $badge.attr('data-size');
+        const stock = parseInt($badge.attr('data-stock')) || 0;
 
         // Modify prices text
         $card.find('.orig-price-display').text(originalPrice);
@@ -27,6 +28,14 @@ $(document).ready(function () {
 
         // Update cart form inputs
         $card.find('.selected-volume-input').val(sizeValue);
+
+        // Handle out of stock state
+        const $cartBtn = $card.find('.add-to-cart-form button[type="submit"]');
+        if (stock <= 0) {
+            $cartBtn.prop('disabled', true).text('Out of Stock');
+        } else {
+            $cartBtn.prop('disabled', false).text('Add to Bag');
+        }
     });
 
     // 2. Smooth Scrolling to anchor tags
@@ -158,7 +167,7 @@ $(document).ready(function () {
         const originalPrice = $badge.attr('data-orig');
         const salePrice = $badge.attr('data-sale');
         const discount = $badge.attr('data-discount');
-        const stock = $badge.attr('data-stock');
+        const stockVal = parseInt($badge.attr('data-stock')) || 0;
         const sku = $badge.attr('data-sku');
         const sizeValue = $badge.attr('data-size');
 
@@ -168,8 +177,25 @@ $(document).ready(function () {
         $('#details-discount-badge').text(discount);
         $('#details-sku').text(sku);
 
+        // Update availability label and button states based on stock level and threshold
+        const threshold = parseInt($badge.closest('.pdp-size-options').attr('data-threshold')) || 20;
         const $stockStatus = $('#details-stock-status');
-        $stockStatus.text(stock);
+        const $cartBtn = $('.pdp-cart-btn');
+        const $buyBtn = $('.pdp-buy-btn');
+
+        if (stockVal <= 0) {
+            $stockStatus.html('<span class="text-danger fw-bold"><i class="bi bi-x-circle-fill me-1"></i> Out of Stock</span>');
+            $cartBtn.prop('disabled', true).text('Out of Stock');
+            $buyBtn.addClass('d-none');
+        } else if (stockVal < threshold) {
+            $stockStatus.html(`<span class="text-warning fw-bold"><i class="bi bi-exclamation-triangle-fill me-1"></i> Low Stock: Only ${stockVal} left!</span>`);
+            $cartBtn.prop('disabled', false).text('Add to Shopping Bag');
+            $buyBtn.removeClass('d-none');
+        } else {
+            $stockStatus.html(`<span class="text-success fw-bold"><i class="bi bi-check-circle-fill me-1"></i> In Stock: ${stockVal} available</span>`);
+            $cartBtn.prop('disabled', false).text('Add to Shopping Bag');
+            $buyBtn.removeClass('d-none');
+        }
 
         // Sync form input
         $('#pdp-selected-volume-input').val(sizeValue);

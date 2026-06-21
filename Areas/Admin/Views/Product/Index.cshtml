@@ -96,21 +96,24 @@
                                 </td>
 
                                 <td>
-                                    <div class="fw-semibold">₹@item.Price.ToString("N2")</div>
-                                    <small class="text-muted text-uppercase" style="font-size: 0.75rem;">@item.Volume</small>
+                                    <div class="fw-semibold small">50ml: ₹@item.Price50.ToString("N2")</div>
+                                    <div class="fw-semibold small">100ml: ₹@item.Price100.ToString("N2")</div>
                                 </td>
 
                                 <td>
-                                    @if (item.StockQuantity < 20)
-                                    {
-                                        <span class="text-danger fw-bold">
-                                            <i class="bi bi-exclamation-circle"></i> @item.StockQuantity
+                                    @{
+                                        var threshold = SeyaraPerfume.Helpers.StoreSettings.LowStockThreshold;
+                                        var isLow50 = item.Stock50 < threshold;
+                                        var isLow100 = item.Stock100 < threshold;
+                                    }
+                                    <div class="d-flex flex-column gap-1 small">
+                                        <span class="@(isLow50 ? "text-danger fw-bold" : "text-success")">
+                                            50ml: @item.Stock50 @(isLow50 ? " (Low)" : "")
                                         </span>
-                                    }
-                                    else
-                                    {
-                                        <span class="text-success">@item.StockQuantity</span>
-                                    }
+                                        <span class="@(isLow100 ? "text-danger fw-bold" : "text-success")">
+                                            100ml: @item.Stock100 @(isLow100 ? " (Low)" : "")
+                                        </span>
+                                    </div>
                                 </td>
 
                                 <td class="text-center">
@@ -187,6 +190,10 @@
 </div>
 
 @section Scripts {
+    @* Hidden form to expose AntiForgery token for AJAX calls *@
+    <form id="af-token-form" style="display:none;">
+        @Html.AntiForgeryToken()
+    </form>
     <script>
         $(document).ready(function () {
             $('.status-toggle').on('change', function () {
@@ -199,6 +206,9 @@
                 $.ajax({
                     url: '/Admin/Product/ToggleStatus',
                     type: 'POST',
+                    headers: {
+                        'RequestVerificationToken': $('input[name="__RequestVerificationToken"]').first().val()
+                    },
                     data: {
                         id: id,
                         type: type

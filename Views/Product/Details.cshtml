@@ -2,35 +2,34 @@
 @{
     ViewData["Title"] = Model.Product?.Name ?? "Perfume Details";
     
-    // Dynamic size and pricing parameters for main product interactive display
+    // Dynamic size and pricing parameters for main product interactive display from database
     decimal price = Model.Product?.Price ?? 999.00m;
-    decimal orig50 = price;
-    decimal sale50 = price;
-    decimal orig100 = price * 1.6m;
-    decimal sale100 = price * 1.6m;
+    decimal orig50 = Model.Product?.OriginalPrice50 ?? 0;
+    decimal sale50 = Model.Product?.Price50 ?? 0;
+    decimal orig100 = Model.Product?.OriginalPrice100 ?? 0;
+    decimal sale100 = Model.Product?.Price100 ?? 0;
+    int stock50 = Model.Product?.Stock50 ?? 0;
+    int stock100 = Model.Product?.Stock100 ?? 0;
+    string sku50 = Model.Product?.Sku50 ?? "";
+    string sku100 = Model.Product?.Sku100 ?? "";
 
-    if (Model.Product?.Id == 1) { orig50 = 1499; sale50 = 1199; orig100 = 2499; sale100 = 1999; }
-    else if (Model.Product?.Id == 2) { orig50 = 1399; sale50 = 1099; orig100 = 2299; sale100 = 1799; }
-    else if (Model.Product?.Id == 3) { orig50 = 1299; sale50 = 999;  orig100 = 2099; sale100 = 1599; }
-    else if (Model.Product?.Id == 4) { orig50 = 1599; sale50 = 1299; orig100 = 2699; sale100 = 2199; }
-    else if (Model.Product?.Id == 5) { orig50 = 1199; sale50 = 899;  orig100 = 1899; sale100 = 1399; }
+    if (sale50 == 0) 
+    {
+        sale50 = price;
+        orig50 = price * 1.25m;
+        stock50 = Model.Product?.StockQuantity ?? 100;
+        sku50 = $"SEY-{Model.Product?.Id}-50";
+    }
+    if (sale100 == 0) 
+    {
+        sale100 = price * 1.6m;
+        orig100 = sale100 * 1.25m;
+        stock100 = Model.Product?.StockQuantity > 2 ? Model.Product.StockQuantity - 2 : 80;
+        sku100 = $"SEY-{Model.Product?.Id}-100";
+    }
 
-    int discount50 = (int)(((orig50 - sale50) / orig50) * 100);
-    int discount100 = (int)(((orig100 - sale100) / orig100) * 100);
-    
-    // Stock variables
-    int stock50 = 100;
-    int stock100 = 80;
-    if (Model.Product?.Id == 1) { stock50 = 120; stock100 = 85; }
-    else if (Model.Product?.Id == 2) { stock50 = 150; stock100 = 100; }
-    else if (Model.Product?.Id == 3) { stock50 = 90; stock100 = 60; }
-    else if (Model.Product?.Id == 4) { stock50 = 80; stock100 = 50; }
-    else if (Model.Product?.Id == 5) { stock50 = 200; stock100 = 120; }
-
-    // SKU generation
-    string code = Model.Product?.Slug.Replace("seyara-", "").Substring(0, Math.Min(3, Model.Product?.Slug.Length ?? 3)).ToUpper() ?? "PRD";
-    string sku50 = $"SEY-{code}-50";
-    string sku100 = $"SEY-{code}-100";
+    int discount50 = (orig50 > 0) ? (int)(((orig50 - sale50) / orig50) * 100) : 0;
+    int discount100 = (orig100 > 0) ? (int)(((orig100 - sale100) / orig100) * 100) : 0;
 
     // Gallery preparation
     var galleryImages = new List<string> { Model.Product?.ImageUrl ?? "/images/products/placeholder.jpg" };
@@ -102,7 +101,22 @@
                             <span class="d-block mt-1">Concentration: <strong>@Model.Product?.OilConcentration</strong></span>
                         </div>
                         <div class="col-6 border-start">
-                            <span class="d-block">Availability: <strong id="details-stock-status" class="text-success">@stock50 Left in Stock</strong></span>
+                            <span class="d-block">Availability: 
+                                <strong id="details-stock-status">
+                                    @if (stock50 <= 0)
+                                    {
+                                        <span class="text-danger fw-bold"><i class="bi bi-x-circle-fill me-1"></i> Out of Stock</span>
+                                    }
+                                    else if (stock50 < SeyaraPerfume.Helpers.StoreSettings.LowStockThreshold)
+                                    {
+                                        <span class="text-warning fw-bold"><i class="bi bi-exclamation-triangle-fill me-1"></i> Low Stock: Only @stock50 left!</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="text-success fw-bold"><i class="bi bi-check-circle-fill me-1"></i> In Stock: @stock50 available</span>
+                                    }
+                                </strong>
+                            </span>
                             <span class="d-block mt-1">SKU: <strong id="details-sku">@sku50</strong></span>
                         </div>
                     </div>
@@ -119,20 +133,20 @@
                     <!-- Size badges -->
                     <div class="mb-4">
                         <span class="text-uppercase small tracking-wider fw-bold text-dark d-block mb-2">Select Volume</span>
-                        <div class="d-flex gap-2 pdp-size-options">
+                        <div class="d-flex gap-2 pdp-size-options" data-threshold="@SeyaraPerfume.Helpers.StoreSettings.LowStockThreshold">
                             <span class="size-badge active" 
                                   data-size="50ml" 
                                   data-orig="₹@orig50" 
                                   data-sale="₹@sale50" 
                                   data-discount="@discount50% OFF"
-                                  data-stock="@stock50 Left in Stock"
+                                  data-stock="@stock50"
                                   data-sku="@sku50">50ml</span>
                             <span class="size-badge" 
                                   data-size="100ml" 
                                   data-orig="₹@orig100" 
                                   data-sale="₹@sale100" 
                                   data-discount="@discount100% OFF"
-                                  data-stock="@stock100 Left in Stock"
+                                  data-stock="@stock100"
                                   data-sku="@sku100">100ml</span>
                         </div>
                     </div>
@@ -149,8 +163,8 @@
 
                     <!-- Actions -->
                     <div class="d-flex flex-column gap-2">
-                        <button type="submit" class="btn btn-dark w-100 py-3 text-uppercase tracking-widest fw-bold">Add to Shopping Bag</button>
-                        <button type="submit" class="btn btn-gold w-100 py-3 text-uppercase tracking-widest fw-bold">Buy It Now</button>
+                        <button type="submit" class="btn btn-dark w-100 py-3 text-uppercase tracking-widest fw-bold pdp-cart-btn" @(stock50 <= 0 ? "disabled" : "")>@(stock50 <= 0 ? "Out of Stock" : "Add to Shopping Bag")</button>
+                        <button type="submit" class="btn btn-gold w-100 py-3 text-uppercase tracking-widest fw-bold pdp-buy-btn @(stock50 <= 0 ? "d-none" : "")">Buy It Now</button>
                     </div>
                 </form>
 

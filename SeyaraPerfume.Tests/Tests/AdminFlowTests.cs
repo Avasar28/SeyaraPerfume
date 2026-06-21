@@ -23,7 +23,9 @@ namespace SeyaraPerfume.Tests.Tests
             await Page.Locator("#FirstName").FillAsync("AdminFlow");
             await Page.Locator("#LastName").FillAsync("User");
             await Page.Locator("#Email").FillAsync(testEmail);
-            await Page.Locator("#Phone").FillAsync("9876543210");
+            // Unique 10-digit phone to avoid DB unique constraint violations
+            string uniquePhone = (DateTime.Now.Ticks % 9000000000L + 1000000000L).ToString();
+            await Page.Locator("#Phone").FillAsync(uniquePhone);
             await Page.Locator("#Password").FillAsync(testPassword);
             await Page.Locator("#ConfirmPassword").FillAsync(testPassword);
             await Page.Locator("button:has-text('Create Account')").ClickAsync();
@@ -54,9 +56,9 @@ namespace SeyaraPerfume.Tests.Tests
                 city: "Surat",
                 state: "Gujarat",
                 postalCode: "395004",
-                phone: "9876543210"
+                phone: uniquePhone
             );
-            await Page.Locator("input[name='Phone']").FillAsync("9876543210");
+            await Page.Locator("input[name='Phone']").FillAsync(uniquePhone);
             await checkoutPage.SelectPaymentMethodAsync("COD");
             await checkoutPage.ClickPlaceOrderAsync();
 

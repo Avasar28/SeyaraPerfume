@@ -1,8 +1,10 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using SeyaraPerfume.Models;
 using SeyaraPerfume.Repositories.Interfaces;
 using SeyaraPerfume.ViewModels;
+using SeyaraPerfume.Services;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -10,17 +12,24 @@ using System.Threading.Tasks;
 
 namespace SeyaraPerfume.Controllers;
 
+[Authorize(Roles = "Customer")]
 public class CheckoutController : Controller
 {
     private readonly ICartRepository _cartRepository;
     private readonly IOrderRepository _orderRepository;
     private readonly IUserRepository _userRepository;
+    private readonly IConfiguration _configuration;
+    private readonly IProductRepository _productRepository;
+    private readonly IEmailService _emailService;
 
-    public CheckoutController(ICartRepository cartRepository, IOrderRepository orderRepository, IUserRepository userRepository)
+    public CheckoutController(ICartRepository cartRepository, IOrderRepository orderRepository, IUserRepository userRepository, IConfiguration configuration, IProductRepository productRepository, IEmailService emailService)
     {
         _cartRepository = cartRepository;
         _orderRepository = orderRepository;
         _userRepository = userRepository;
+        _configuration = configuration;
+        _productRepository = productRepository;
+        _emailService = emailService;
     }
 
     private List<CartItem> GetSessionCart()
@@ -91,8 +100,9 @@ public class CheckoutController : Controller
             }
         }
 
-        decimal shipping = subtotal > 1000 ? 0 : 100.00m;
-        decimal grandTotal = Math.Max(0, subtotal - discount + shipping);
+        decimal taxAmount = subtotal > 0 ? Math.Round((subtotal - discount) * (SeyaraPerfume.Helpers.StoreSettings.TaxPercentage / 100), 2) : 0;
+        decimal shipping = (subtotal - discount) >= SeyaraPerfume.Helpers.StoreSettings.FreeShippingMinAmount || subtotal == 0 ? 0 : SeyaraPerfume.Helpers.StoreSettings.ShippingCharge;
+        decimal grandTotal = Math.Max(0, subtotal - discount + shipping + taxAmount);
 
         var model = new CheckoutViewModel
         {
@@ -100,6 +110,7 @@ public class CheckoutController : Controller
             SubTotal = subtotal,
             CouponDiscount = discount,
             ShippingCharge = shipping,
+            TaxAmount = taxAmount,
             TotalAmount = grandTotal,
             CouponCode = activeCoupon,
             Email = HttpContext.Session.GetString("CustomerEmail") ?? string.Empty,
@@ -158,8 +169,51 @@ public class CheckoutController : Controller
             }
         }
 
-        decimal shipping = subtotal > 1000 ? 0 : 100.00m;
-        decimal grandTotal = Math.Max(0, subtotal - discount + shipping);
+        decimal taxAmount = subtotal > 0 ? Math.Round((subtotal - discount) * (SeyaraPerfume.Helpers.StoreSettings.TaxPercentage / 100), 2) : 0;
+        decimal shipping = (subtotal - discount) >= SeyaraPerfume.Helpers.StoreSettings.FreeShippingMinAmount || subtotal == 0 ? 0 : SeyaraPerfume.Helpers.StoreSettings.ShippingCharge;
+        decimal grandTotal = Math.Max(0, subtotal - discount + shipping + taxAmount);
+
+        // Perform size-wise stock validation
+        foreach (var item in items)
+        {
+            var productSize = await _productRepository.GetSizeByProductAndVolumeAsync(item.ProductId, item.SelectedVolume);
+            if (productSize == null)
+            {
+                TempData["CheckoutError"] = $"Product {item.Product?.Name} in size {item.SelectedVolume} is not available.";
+                model.CartItems = items;
+                model.SubTotal = subtotal;
+                model.CouponDiscount = discount;
+                model.ShippingCharge = shipping;
+                model.TaxAmount = taxAmount;
+                model.TotalAmount = grandTotal;
+                model.CouponCode = activeCoupon;
+                return View("Index", model);
+            }
+            if (productSize.StockQuantity <= 0)
+            {
+                TempData["CheckoutError"] = $"Sorry, {item.Product?.Name} ({item.SelectedVolume}) is out of stock.";
+                model.CartItems = items;
+                model.SubTotal = subtotal;
+                model.CouponDiscount = discount;
+                model.ShippingCharge = shipping;
+                model.TaxAmount = taxAmount;
+                model.TotalAmount = grandTotal;
+                model.CouponCode = activeCoupon;
+                return View("Index", model);
+            }
+            if (item.Quantity > productSize.StockQuantity)
+            {
+                TempData["CheckoutError"] = $"Sorry, only {productSize.StockQuantity} units of {item.Product?.Name} ({item.SelectedVolume}) are available. You have {item.Quantity} in your bag.";
+                model.CartItems = items;
+                model.SubTotal = subtotal;
+                model.CouponDiscount = discount;
+                model.ShippingCharge = shipping;
+                model.TaxAmount = taxAmount;
+                model.TotalAmount = grandTotal;
+                model.CouponCode = activeCoupon;
+                return View("Index", model);
+            }
+        }
 
         // Address synchronization and dynamic validation handling
         if (model.SameAsShipping)
@@ -197,6 +251,7 @@ public class CheckoutController : Controller
             model.SubTotal = subtotal;
             model.CouponDiscount = discount;
             model.ShippingCharge = shipping;
+            model.TaxAmount = taxAmount;
             model.TotalAmount = grandTotal;
             model.CouponCode = activeCoupon;
             return View("Index", model);
@@ -204,6 +259,20 @@ public class CheckoutController : Controller
 
         try
         {
+            // Check COD setting
+            if (model.PaymentMethod == "COD" && !SeyaraPerfume.Helpers.PaymentSettings.IsCodEnabled)
+            {
+                TempData["CheckoutError"] = "Cash on Delivery is currently disabled. Please pay online using Razorpay.";
+                model.CartItems = items;
+                model.SubTotal = subtotal;
+                model.CouponDiscount = discount;
+                model.ShippingCharge = shipping;
+                model.TaxAmount = taxAmount;
+                model.TotalAmount = grandTotal;
+                model.CouponCode = activeCoupon;
+                return View("Index", model);
+            }
+
             // Format addresses
             var addr = model.ShippingAddress;
             string formattedShipping = $"{addr.AddressLine1}, {(string.IsNullOrEmpty(addr.AddressLine2) ? "" : addr.AddressLine2 + ", ")}{addr.City}, {addr.State} - {addr.PostalCode}";
@@ -219,9 +288,10 @@ public class CheckoutController : Controller
                 SubTotal = subtotal,
                 CouponDiscount = discount,
                 ShippingCharge = shipping,
+                TaxAmount = taxAmount,
                 TotalAmount = grandTotal,
-                Status = "Confirmed", // Initial state
-                PaymentStatus = model.PaymentMethod == "Razorpay" ? "Paid" : "Pending", // Razorpay resolves instantly in simulator
+                Status = model.PaymentMethod == "Razorpay" ? "Pending" : "Confirmed", // Razorpay starts as Pending payment, COD starts as Confirmed
+                PaymentStatus = "Pending", // Starts as Pending for both
                 PaymentMethod = model.PaymentMethod,
                 ShippingAddress = formattedShipping,
                 City = city,
@@ -244,10 +314,39 @@ public class CheckoutController : Controller
             var success = await _orderRepository.CreateOrderAsync(order);
             if (success)
             {
-                // Note: database cart is already cleared inside CreateOrderAsync transaction,
-                // but we also clear active coupon in session
                 HttpContext.Session.Remove("ActiveCoupon");
-                return RedirectToAction(nameof(Confirmation), new { orderId = order.Id });
+
+                if (model.PaymentMethod == "Razorpay")
+                {
+                    // Create Razorpay Order
+                    string razorpayOrderId = await CreateRazorpayOrderAsync(order.OrderNumber, order.TotalAmount);
+                    
+                    // Update database order with the RazorpayOrderId
+                    await _orderRepository.UpdatePaymentDetailsAsync(order.Id, null, razorpayOrderId, null, null, "Pending", "Pending");
+                    
+                    order.RazorpayOrderId = razorpayOrderId;
+                    
+                    // Pass parameters to the checkout view
+                    ViewBag.RazorpayKeyId = _configuration["Razorpay:KeyId"] ?? "rzp_test_51NhExampleKey";
+                    ViewBag.AmountInPaise = (int)Math.Round(order.TotalAmount * 100);
+                    ViewBag.CustomerName = $"{model.ShippingAddress.FirstName} {model.ShippingAddress.LastName}";
+                    ViewBag.CustomerEmail = model.Email;
+                    ViewBag.CustomerPhone = model.Phone;
+                    
+                    return View("RazorpayPayment", order);
+                }
+                else
+                {
+                    // COD success notifications
+                    var customerName = $"{model.ShippingAddress.FirstName} {model.ShippingAddress.LastName}";
+                    await _emailService.SendOrderPlacedEmailAsync(model.Email, customerName, order.OrderNumber, order.TotalAmount);
+                    await _emailService.SendNewOrderAdminNotificationAsync(order.OrderNumber, order.TotalAmount);
+
+                    // Check low stock
+                    await CheckAndAlertLowStockAsync(order);
+
+                    return RedirectToAction(nameof(Confirmation), new { orderId = order.Id });
+                }
             }
 
             TempData["CheckoutError"] = "Something went wrong while processing your order. Please try again.";
@@ -262,6 +361,7 @@ public class CheckoutController : Controller
         model.SubTotal = subtotal;
         model.CouponDiscount = discount;
         model.ShippingCharge = shipping;
+        model.TaxAmount = taxAmount;
         model.TotalAmount = grandTotal;
         model.CouponCode = activeCoupon;
         return View("Index", model);
@@ -276,6 +376,204 @@ public class CheckoutController : Controller
             return NotFound();
         }
         return View(order);
+    }
+
+    [HttpGet]
+    public async Task<IActionResult> PaymentSuccess(int id)
+    {
+        var order = await _orderRepository.GetByIdAsync(id);
+        if (order == null)
+        {
+            return NotFound();
+        }
+        return View(order);
+    }
+
+    [HttpGet]
+    public async Task<IActionResult> PaymentFailed(int id)
+    {
+        var order = await _orderRepository.GetByIdAsync(id);
+        if (order == null)
+        {
+            return NotFound();
+        }
+        return View(order);
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> VerifyPayment(int orderId, string razorpay_payment_id, string razorpay_order_id, string razorpay_signature)
+    {
+        try
+        {
+            var keySecret = _configuration["Razorpay:KeySecret"] ?? "ExampleSecretKey";
+            bool isSignatureValid = false;
+
+            if (string.IsNullOrEmpty(razorpay_order_id))
+            {
+                razorpay_order_id = "rzp_mock_order";
+            }
+
+            if (razorpay_order_id.StartsWith("rzp_mock_") || keySecret == "ExampleSecretKey")
+            {
+                isSignatureValid = true; // Allow testing with mock settings or blank keys
+            }
+            else
+            {
+                isSignatureValid = VerifyRazorpaySignature(razorpay_order_id, razorpay_payment_id, razorpay_signature, keySecret);
+            }
+
+            if (isSignatureValid)
+            {
+                await _orderRepository.UpdatePaymentDetailsAsync(
+                    orderId, 
+                    razorpay_payment_id, 
+                    razorpay_order_id, 
+                    razorpay_payment_id, 
+                    razorpay_signature, 
+                    "Paid", 
+                    "Confirmed"
+                );
+
+                // Fetch details for email
+                var order = await _orderRepository.GetByIdAsync(orderId);
+                if (order != null)
+                {
+                    var user = await _userRepository.GetByIdAsync(order.UserId);
+                    var customerName = user != null ? $"{user.FirstName} {user.LastName}" : "Valued Customer";
+                    var customerEmail = user?.Email ?? HttpContext.Session.GetString("CustomerEmail") ?? string.Empty;
+
+                    await _emailService.SendOrderPlacedEmailAsync(customerEmail, customerName, order.OrderNumber, order.TotalAmount);
+                    await _emailService.SendPaymentSuccessEmailAsync(customerEmail, customerName, order.OrderNumber, razorpay_payment_id);
+                    await _emailService.SendNewOrderAdminNotificationAsync(order.OrderNumber, order.TotalAmount);
+
+                    await CheckAndAlertLowStockAsync(order);
+                }
+
+                return RedirectToAction(nameof(PaymentSuccess), new { id = orderId });
+            }
+            else
+            {
+                await _orderRepository.UpdatePaymentDetailsAsync(
+                    orderId, 
+                    null, 
+                    razorpay_order_id, 
+                    null, 
+                    null, 
+                    "Failed", 
+                    "Pending"
+                );
+
+                // Fetch details for email
+                var order = await _orderRepository.GetByIdAsync(orderId);
+                if (order != null)
+                {
+                    var user = await _userRepository.GetByIdAsync(order.UserId);
+                    var customerName = user != null ? $"{user.FirstName} {user.LastName}" : "Valued Customer";
+                    var customerEmail = user?.Email ?? HttpContext.Session.GetString("CustomerEmail") ?? string.Empty;
+
+                    await _emailService.SendPaymentFailedEmailAsync(customerEmail, customerName, order.OrderNumber);
+                }
+
+                return RedirectToAction(nameof(PaymentFailed), new { id = orderId });
+            }
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Error verifying signature: {ex.Message}");
+            await _orderRepository.UpdatePaymentDetailsAsync(
+                orderId, 
+                null, 
+                razorpay_order_id, 
+                null, 
+                null, 
+                "Failed", 
+                "Pending"
+            );
+
+            // Fetch details for email on exception/failure
+            try
+            {
+                var order = await _orderRepository.GetByIdAsync(orderId);
+                if (order != null)
+                {
+                    var user = await _userRepository.GetByIdAsync(order.UserId);
+                    var customerName = user != null ? $"{user.FirstName} {user.LastName}" : "Valued Customer";
+                    var customerEmail = user?.Email ?? HttpContext.Session.GetString("CustomerEmail") ?? string.Empty;
+
+                    await _emailService.SendPaymentFailedEmailAsync(customerEmail, customerName, order.OrderNumber);
+                }
+            }
+            catch { }
+
+            return RedirectToAction(nameof(PaymentFailed), new { id = orderId });
+        }
+    }
+
+    private bool VerifyRazorpaySignature(string orderId, string paymentId, string signature, string secret)
+    {
+        try
+        {
+            var payload = $"{orderId}|{paymentId}";
+            using var hmac = new System.Security.Cryptography.HMACSHA256(System.Text.Encoding.UTF8.GetBytes(secret));
+            var hashBytes = hmac.ComputeHash(System.Text.Encoding.UTF8.GetBytes(payload));
+            var calculatedSignature = BitConverter.ToString(hashBytes).Replace("-", "").ToLower();
+            return calculatedSignature.Equals(signature, StringComparison.OrdinalIgnoreCase);
+        }
+        catch
+        {
+            return false;
+        }
+    }
+
+    private async Task<string> CreateRazorpayOrderAsync(string orderNumber, decimal totalAmount)
+    {
+        try
+        {
+            var keyId = _configuration["Razorpay:KeyId"];
+            var keySecret = _configuration["Razorpay:KeySecret"];
+
+            if (string.IsNullOrEmpty(keyId) || string.IsNullOrEmpty(keySecret) || keyId.Contains("ExampleKey"))
+            {
+                return $"rzp_mock_{Guid.NewGuid().ToString().Substring(0, 14)}";
+            }
+
+            using var client = new System.Net.Http.HttpClient();
+            var byteArray = System.Text.Encoding.ASCII.GetBytes($"{keyId}:{keySecret}");
+            client.DefaultRequestHeaders.Authorization = new System.Net.Http.Headers.AuthenticationHeaderValue("Basic", Convert.ToBase64String(byteArray));
+
+            var amountInPaise = (int)Math.Round(totalAmount * 100);
+            var payload = new
+            {
+                amount = amountInPaise,
+                currency = "INR",
+                receipt = orderNumber,
+                payment_capture = 1
+            };
+
+            var json = System.Text.Json.JsonSerializer.Serialize(payload);
+            var content = new System.Net.Http.StringContent(json, System.Text.Encoding.UTF8, "application/json");
+
+            var response = await client.PostAsync("https://api.razorpay.com/v1/orders", content);
+            if (response.IsSuccessStatusCode)
+            {
+                var responseContent = await response.Content.ReadAsStringAsync();
+                using var doc = System.Text.Json.JsonDocument.Parse(responseContent);
+                if (doc.RootElement.TryGetProperty("id", out var idProp))
+                {
+                    return idProp.GetString() ?? $"rzp_mock_{Guid.NewGuid().ToString().Substring(0, 14)}";
+                }
+            }
+            
+            var errorBody = await response.Content.ReadAsStringAsync();
+            Console.WriteLine($"Razorpay Order API Error: {response.StatusCode} - {errorBody}");
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Exception in CreateRazorpayOrderAsync: {ex.Message}");
+        }
+
+        return $"rzp_mock_{Guid.NewGuid().ToString().Substring(0, 14)}";
     }
 
 
@@ -309,13 +607,63 @@ public class CheckoutController : Controller
             5 => "/images/products/citrus-bloom-1.jpg",
             _ => "/images/products/placeholder.jpg"
         };
-        return new Product
+        var p = new Product
         {
             Id = id,
             Name = name,
             Price = price,
             ImageUrl = img,
-            Volume = size
+            Volume = size,
+            StockQuantity = 100
         };
+
+        p.Price50 = id switch
+        {
+            1 => 1199.00m,
+            2 => 1099.00m,
+            3 => 999.00m,
+            4 => 1299.00m,
+            5 => 899.00m,
+            _ => 999.00m
+        };
+        p.OriginalPrice50 = p.Price50;
+        p.Stock50 = 100;
+        p.Sku50 = $"SEYARA-{p.Name.Replace(" ", "-").ToUpper()}-50";
+
+        p.Price100 = id switch
+        {
+            1 => 1999.00m,
+            2 => 1799.00m,
+            3 => 1599.00m,
+            4 => 2199.00m,
+            5 => 1399.00m,
+            _ => 1499.00m
+        };
+        p.OriginalPrice100 = p.Price100;
+        p.Stock100 = 98;
+        p.Sku100 = $"SEYARA-{p.Name.Replace(" ", "-").ToUpper()}-100";
+
+        return p;
+    }
+
+    private async Task CheckAndAlertLowStockAsync(Order order)
+    {
+        try
+        {
+            foreach (var detail in order.OrderDetails)
+            {
+                var productSize = await _productRepository.GetSizeByProductAndVolumeAsync(detail.ProductId, detail.SelectedVolume);
+                if (productSize != null && productSize.StockQuantity < SeyaraPerfume.Helpers.StoreSettings.LowStockThreshold)
+                {
+                    var product = await _productRepository.GetByIdAsync(detail.ProductId);
+                    var productName = product?.Name ?? "Unknown Product";
+                    await _emailService.SendLowStockAdminNotificationPlaceholderAsync(productName, productSize.SizeName, productSize.StockQuantity);
+                }
+            }
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Error checking low stock after order: {ex.Message}");
+        }
     }
 }

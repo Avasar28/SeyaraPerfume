@@ -116,6 +116,10 @@
                             <td class="text-muted">Shipping Charges:</td>
                             <td class="text-end fw-semibold">₹@Model.ShippingCharge.ToString("N2")</td>
                         </tr>
+                        <tr>
+                            <td class="text-muted">GST (@(SeyaraPerfume.Helpers.StoreSettings.TaxPercentage)%):</td>
+                            <td class="text-end fw-semibold">₹@Model.TaxAmount.ToString("N2")</td>
+                        </tr>
                         <tr class="border-top">
                             <td class="fw-bold fs-6 pt-2">Grand Total:</td>
                             <td class="text-end fw-bold fs-6 text-gold pt-2">₹@Model.TotalAmount.ToString("N2")</td>
@@ -188,6 +192,7 @@
                 else
                 {
                     <form asp-area="Admin" asp-controller="Order" asp-action="UpdateStatus" method="post">
+                        @Html.AntiForgeryToken()
                         <input type="hidden" name="id" value="@Model.Id" />
                         <div class="mb-3">
                             <select name="status" class="form-select rounded-0" required>
@@ -213,6 +218,7 @@
             </div>
             <div class="card-body">
                 <form asp-area="Admin" asp-controller="Order" asp-action="UpdatePaymentStatus" method="post">
+                    @Html.AntiForgeryToken()
                     <input type="hidden" name="id" value="@Model.Id" />
                     <div class="mb-3">
                         <select name="paymentStatus" class="form-select rounded-0" required>
@@ -223,6 +229,33 @@
                     </div>
                     <button type="submit" class="btn btn-gold w-100 rounded-0 text-uppercase fw-semibold text-dark" style="font-size: 0.8rem;">
                         Apply Payment Change
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Shipping Carrier & Tracking -->
+        <div class="card border-0 rounded-0 shadow-sm bg-white mt-4">
+            <div class="card-header bg-white border-bottom py-3">
+                <h6 class="mb-0 fw-bold text-uppercase tracking-wider"><i class="bi bi-truck text-gold me-2"></i> Shipping & Tracking</h6>
+            </div>
+            <div class="card-body">
+                <form asp-area="Admin" asp-controller="Order" asp-action="UpdateTracking" method="post">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="id" value="@Model.Id" />
+                    
+                    <div class="mb-3">
+                        <label class="form-label small text-muted text-uppercase tracking-wider">Shipping Carrier / Method</label>
+                        <input type="text" name="shippingMethod" class="form-control rounded-0" placeholder="e.g. Delhivery, Bluedart, FedEx" value="@Model.ShippingMethod" />
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label small text-muted text-uppercase tracking-wider">Tracking Number</label>
+                        <input type="text" name="trackingNumber" class="form-control rounded-0" placeholder="e.g. AW123456789" value="@Model.TrackingNumber" />
+                    </div>
+
+                    <button type="submit" class="btn btn-dark w-100 rounded-0 text-uppercase fw-semibold" style="font-size: 0.8rem;">
+                        Save Tracking Info
                     </button>
                 </form>
             </div>

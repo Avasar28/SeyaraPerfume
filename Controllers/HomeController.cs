@@ -2,6 +2,11 @@ using Microsoft.AspNetCore.Mvc;
 using SeyaraPerfume.Models;
 using SeyaraPerfume.Repositories.Interfaces;
 using SeyaraPerfume.ViewModels;
+using SeyaraPerfume.Services;
+using System.Threading.Tasks;
+using System;
+using System.Collections.Generic;
+using System.Linq;
 
 namespace SeyaraPerfume.Controllers;
 
@@ -9,11 +14,15 @@ public class HomeController : Controller
 {
     private readonly IProductRepository _productRepository;
     private readonly ICategoryRepository _categoryRepository;
+    private readonly ISystemRepository _systemRepository;
+    private readonly IEmailService _emailService;
 
-    public HomeController(IProductRepository productRepository, ICategoryRepository categoryRepository)
+    public HomeController(IProductRepository productRepository, ICategoryRepository categoryRepository, ISystemRepository systemRepository, IEmailService emailService)
     {
         _productRepository = productRepository;
         _categoryRepository = categoryRepository;
+        _systemRepository = systemRepository;
+        _emailService = emailService;
     }
 
     public async Task<IActionResult> Index()
@@ -160,5 +169,32 @@ public class HomeController : Controller
     public IActionResult Privacy()
     {
         return View();
+    }
+
+    [HttpGet]
+    public IActionResult Contact()
+    {
+        return View(new ContactInquiry());
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> Contact(ContactInquiry model)
+    {
+        if (ModelState.IsValid)
+        {
+            model.CreatedDate = DateTime.UtcNow;
+            model.IsReplied = false;
+            
+            var success = await _systemRepository.AddInquiryAsync(model);
+            if (success)
+            {
+                await _emailService.SendContactInquiryAdminNotificationAsync(model.Name, model.Email, model.Subject, model.Message);
+                ViewBag.SuccessMessage = "Your inquiry has been submitted successfully. We will get back to you shortly!";
+                return View(new ContactInquiry());
+            }
+            ModelState.AddModelError("", "Something went wrong. Please try again.");
+        }
+        return View(model);
     }
 }

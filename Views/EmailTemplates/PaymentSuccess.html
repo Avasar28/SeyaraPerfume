@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <title>Seyara Perfume - Payment Confirmed</title>
+    <style>
+        body { font-family: 'Montserrat', 'Helvetica Neue', Helvetica, Arial, sans-serif; background-color: #fcfbfa; color: #2d2d2d; margin: 0; padding: 0; }
+        .email-container { max-width: 600px; margin: 40px auto; background-color: #ffffff; border: 1px solid #e5dfd5; }
+        .header { background-color: #111111; padding: 30px; text-align: center; border-bottom: 3px solid #c5a880; }
+        .header h1 { color: #c5a880; margin: 0; font-size: 28px; letter-spacing: 4px; font-weight: 300; text-transform: uppercase; }
+        .content { padding: 40px 30px; line-height: 1.8; font-size: 15px; }
+        .content h2 { font-size: 20px; font-weight: 600; text-transform: uppercase; letter-spacing: 1px; margin-top: 0; margin-bottom: 20px; color: #111111; }
+        .payment-details { background-color: #f9f8f6; border: 1px solid #e5dfd5; padding: 20px; margin: 25px 0; }
+        .payment-details table { width: 100%; border-collapse: collapse; }
+        .payment-details th, .payment-details td { text-align: left; padding: 8px 0; }
+        .payment-details th { text-transform: uppercase; font-size: 12px; color: #999999; letter-spacing: 1px; }
+        .payment-details td { font-size: 14px; }
+        .footer { background-color: #1e1e1e; padding: 20px; text-align: center; color: #999999; font-size: 12px; border-top: 1px solid #c5a880; }
+        .footer p { margin: 5px 0; }
+    </style>
+</head>
+<body>
+    <div class="email-container">
+        <div class="header">
+            <h1>SEYARA</h1>
+        </div>
+        <div class="content">
+            <h2>Payment Confirmed</h2>
+            <p>Dear {CustomerName},</p>
+            <p>We are pleased to inform you that your online payment has been successfully processed and verified. We are now preparing to package and dispatch your order.</p>
+            <p>Here are your payment transaction details:</p>
+            <div class="payment-details">
+                <table>
+                    <tr>
+                        <th>Order Number:</th>
+                        <td>{OrderNumber}</td>
+                    </tr>
+                    <tr>
+                        <th>Transaction/Payment ID:</th>
+                        <td>{TransactionId}</td>
+                    </tr>
+                    <tr>
+                        <th>Status:</th>
+                        <td style="color: #2e7d32; font-weight: bold;">PAID / SUCCESSFUL</td>
+                    </tr>
+                </table>
+            </div>
+            <p>Thank you for choosing Seyara. We will send you another update with tracking information as soon as your fragrance is shipped.</p>
+            <p>Warmest regards,<br><strong>The Seyara Perfume Team</strong></p>
+        </div>
+        <div class="footer">
+            <p>&copy; 2026 Seyara Perfume. All rights reserved.</p>
+            <p>Crafted Scents &bull; Eternal Sillage &bull; Cruelty Free</p>
+        </div>
+    </div>
+</body>
+</html>

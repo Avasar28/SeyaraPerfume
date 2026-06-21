@@ -1,0 +1,51 @@
+@model SeyaraPerfume.Models.Order
+@{
+    ViewData["Title"] = "Payment Success";
+}
+
+<div class="container py-5 my-5">
+    <div class="row justify-content-center">
+        <div class="col-md-7">
+            <div class="card border border-gold-subtle rounded-0 bg-white text-center p-5 shadow-sm">
+                <div class="mb-4">
+                    <div class="display-3 text-success mb-3">
+                        <i class="bi bi-shield-check-fill animate-fade-in"></i>
+                    </div>
+                    <span class="text-uppercase tracking-widest text-gold small d-block mb-1">Transaction Completed</span>
+                    <h2 class="text-uppercase tracking-wider fw-bold text-dark mb-0">Payment Successful</h2>
+                    <div class="gold-divider mx-auto my-3"></div>
+                    <p class="text-muted fs-6">Thank you for your purchase. Your payment was verified, and your order is now confirmed.</p>
+                </div>
+
+                <div class="bg-light p-4 rounded-0 text-start mb-4 border border-light-subtle">
+                    <h6 class="text-uppercase tracking-wider fw-bold text-dark mb-3 pb-2 border-bottom">Payment Details</h6>
+                    <div class="row g-2 small">
+                        <div class="col-6 text-muted">Order ID:</div>
+                        <div class="col-6 text-end fw-bold text-dark">@Model.OrderNumber</div>
+
+                        <div class="col-6 text-muted">Razorpay Payment ID:</div>
+                        <div class="col-6 text-end text-truncate fw-semibold text-dark">@Model.RazorpayPaymentId</div>
+
+                        <div class="col-6 text-muted">Amount Paid:</div>
+                        <div class="col-6 text-end fw-bold text-gold">₹@Model.TotalAmount.ToString("N2")</div>
+
+                        <div class="col-6 text-muted">Payment Date:</div>
+                        <div class="col-6 text-end text-dark">@(Model.PaymentDate?.ToString("dd MMM yyyy, hh:mm tt") ?? DateTime.UtcNow.ToString("dd MMM yyyy, hh:mm tt"))</div>
+
+                        <div class="col-6 text-muted">Method:</div>
+                        <div class="col-6 text-end text-uppercase text-dark">@Model.PaymentMethod</div>
+                    </div>
+                </div>
+
+                <div class="d-flex flex-column flex-sm-row justify-content-center gap-3">
+                    <a asp-controller="Home" asp-action="Index" class="btn btn-outline-dark rounded-0 text-uppercase tracking-wider px-4 py-2.5 small fw-semibold">
+                        Continue Shopping
+                    </a>
+                    <a asp-controller="Order" asp-action="Details" asp-route-id="@Model.Id" class="btn btn-gold text-uppercase rounded-0 tracking-wider px-4 py-2.5 small fw-semibold text-dark">
+                        View Order Details
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

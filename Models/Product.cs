@@ -61,6 +61,17 @@ public class Product
     
     public int StockQuantity { get; set; }
     
+    // Size-wise pricing and stock levels
+    public decimal Price50 { get; set; }
+    public decimal OriginalPrice50 { get; set; }
+    public int Stock50 { get; set; }
+    public string Sku50 { get; set; } = string.Empty;
+
+    public decimal Price100 { get; set; }
+    public decimal OriginalPrice100 { get; set; }
+    public int Stock100 { get; set; }
+    public string Sku100 { get; set; } = string.Empty;
+    
     public bool IsCrueltyFree { get; set; } = true;
     public int DisplayOrder { get; set; }
     public string SeoTitle { get; set; } = string.Empty;

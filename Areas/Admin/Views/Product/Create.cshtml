@@ -146,31 +146,73 @@
             <!-- Pricing, Volume & Stock -->
             <div class="card border-0 rounded-0 shadow-sm mb-4 bg-white border-top border-gold" style="border-top-width: 2px !important;">
                 <div class="card-header bg-white border-bottom py-3">
-                    <h6 class="mb-0 fw-bold text-uppercase tracking-wider"><i class="bi bi-tag text-gold me-2"></i> Pricing & Inventory</h6>
+                    <h6 class="mb-0 fw-bold text-uppercase tracking-wider"><i class="bi bi-tag text-gold me-2"></i> Size-wise Pricing & Stock</h6>
                 </div>
                 <div class="card-body">
-                    <div class="mb-3">
-                        <label asp-for="Price" class="form-label fw-semibold">Retail Price (₹) <span class="text-danger">*</span></label>
-                        <input asp-for="Price" type="number" step="0.01" class="form-control rounded-0" placeholder="e.g. 1899.00" required />
-                        <span asp-validation-for="Price" class="text-danger small"></span>
+                    <!-- 50ml Configuration -->
+                    <div class="border p-3 mb-4 rounded-0 bg-light">
+                        <h6 class="fw-bold mb-3 text-dark text-uppercase tracking-wider" style="font-size: 0.8rem;"><i class="bi bi-box me-1 text-gold"></i> 50ml Size</h6>
+                        
+                        <div class="mb-2">
+                            <label class="form-label small fw-semibold">SKU</label>
+                            <input asp-for="Sku50" class="form-control rounded-0 form-control-sm" placeholder="e.g. SEYARA-BLOOM-50" />
+                            <span asp-validation-for="Sku50" class="text-danger small"></span>
+                        </div>
+
+                        <div class="row g-2 mb-2">
+                            <div class="col-6">
+                                <label class="form-label small fw-semibold">MSRP (₹)</label>
+                                <input asp-for="OriginalPrice50" type="number" step="0.01" class="form-control rounded-0 form-control-sm" placeholder="Original Price" required />
+                                <span asp-validation-for="OriginalPrice50" class="text-danger small"></span>
+                            </div>
+                            <div class="col-6">
+                                <label class="form-label small fw-semibold">Sale Price (₹) <span class="text-danger">*</span></label>
+                                <input asp-for="Price50" type="number" step="0.01" class="form-control rounded-0 form-control-sm" placeholder="Sale Price" required />
+                                <span asp-validation-for="Price50" class="text-danger small"></span>
+                            </div>
+                        </div>
+
+                        <div class="mb-0">
+                            <label class="form-label small fw-semibold">Stock Quantity <span class="text-danger">*</span></label>
+                            <input asp-for="Stock50" type="number" class="form-control rounded-0 form-control-sm" placeholder="Stock Level" required />
+                            <span asp-validation-for="Stock50" class="text-danger small"></span>
+                        </div>
                     </div>
 
-                    <div class="mb-3">
-                        <label asp-for="Volume" class="form-label fw-semibold">Default Volume <span class="text-danger">*</span></label>
-                        <select asp-for="Volume" class="form-select rounded-0" required>
-                            <option value="">Select volume...</option>
-                            <option value="50ml">50ml</option>
-                            <option value="100ml">100ml</option>
-                            <option value="Combo (50ml + 100ml)">Combo (50ml + 100ml)</option>
-                        </select>
-                        <span asp-validation-for="Volume" class="text-danger small"></span>
+                    <!-- 100ml Configuration -->
+                    <div class="border p-3 rounded-0 bg-light">
+                        <h6 class="fw-bold mb-3 text-dark text-uppercase tracking-wider" style="font-size: 0.8rem;"><i class="bi bi-box-seam me-1 text-gold"></i> 100ml Size</h6>
+                        
+                        <div class="mb-2">
+                            <label class="form-label small fw-semibold">SKU</label>
+                            <input asp-for="Sku100" class="form-control rounded-0 form-control-sm" placeholder="e.g. SEYARA-BLOOM-100" />
+                            <span asp-validation-for="Sku100" class="text-danger small"></span>
+                        </div>
+
+                        <div class="row g-2 mb-2">
+                            <div class="col-6">
+                                <label class="form-label small fw-semibold">MSRP (₹)</label>
+                                <input asp-for="OriginalPrice100" type="number" step="0.01" class="form-control rounded-0 form-control-sm" placeholder="Original Price" required />
+                                <span asp-validation-for="OriginalPrice100" class="text-danger small"></span>
+                            </div>
+                            <div class="col-6">
+                                <label class="form-label small fw-semibold">Sale Price (₹) <span class="text-danger">*</span></label>
+                                <input asp-for="Price100" type="number" step="0.01" class="form-control rounded-0 form-control-sm" placeholder="Sale Price" required />
+                                <span asp-validation-for="Price100" class="text-danger small"></span>
+                            </div>
+                        </div>
+
+                        <div class="mb-0">
+                            <label class="form-label small fw-semibold">Stock Quantity <span class="text-danger">*</span></label>
+                            <input asp-for="Stock100" type="number" class="form-control rounded-0 form-control-sm" placeholder="Stock Level" required />
+                            <span asp-validation-for="Stock100" class="text-danger small"></span>
+                        </div>
                     </div>
 
-                    <div class="mb-0">
-                        <label asp-for="StockQuantity" class="form-label fw-semibold">Stock Quantity <span class="text-danger">*</span></label>
-                        <input asp-for="StockQuantity" type="number" class="form-control rounded-0" placeholder="e.g. 150" required />
-                        <span asp-validation-for="StockQuantity" class="text-danger small"></span>
-                    </div>
+                    <!-- Hidden default properties to pass validation -->
+                    <input type="hidden" asp-for="Price" value="999.00" />
+                    <input type="hidden" asp-for="Volume" value="50ml" />
+                    <input type="hidden" asp-for="StockQuantity" value="100" />
                 </div>
             </div>
 
